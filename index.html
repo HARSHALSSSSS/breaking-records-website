@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breaking Records — AI-Powered Record Label</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --black:#000;--white:#fff;
+    --g50:#fafafa;--g100:#f5f5f5;--g200:#e5e5e5;--g300:#d4d4d4;--g400:#a3a3a3;
+    --g500:#737373;--g600:#525252;--g700:#404040;--g800:#262626;--g900:#171717;--g950:#0a0a0a;
+    --glass:rgba(255,255,255,0.035);--gborder:rgba(255,255,255,0.08);
+    --gstrong:rgba(255,255,255,0.06);--ghover:rgba(255,255,255,0.1);
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--black);color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:rgba(255,255,255,0.15)}
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+  .container{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
+
+  /* ─── Glass ─── */
+  .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);border:1px solid var(--gborder);border-radius:20px}
+  .glass-strong{background:var(--gstrong);backdrop-filter:blur(32px) saturate(1.3);-webkit-backdrop-filter:blur(32px) saturate(1.3);border:1px solid rgba(255,255,255,0.1);border-radius:20px}
+
+  /* ─── Nav ─── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 clamp(20px,5vw,48px);transition:all 0.4s}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:72px;border-bottom:1px solid transparent;transition:border-color 0.4s}
+  .nav-scrolled .nav-inner{border-bottom-color:var(--gborder)}
+  .nav-scrolled{background:rgba(0,0,0,0.85);backdrop-filter:blur(24px)}
+  .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .nav-logo img{height:28px;width:28px;object-fit:contain;filter:invert(1)}
+  .nav-logo span{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:3px;text-transform:uppercase}
+  .nav-links{display:flex;align-items:center;gap:36px}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--g400);text-decoration:none;text-transform:uppercase;letter-spacing:1.5px;transition:color 0.3s}
+  .nav-links a:hover{color:var(--white)}
+  .nav-cta{font-size:12px;font-weight:600;color:var(--black);background:var(--white);border:none;padding:10px 24px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s;text-decoration:none}
+  .nav-cta:hover{background:var(--g200);transform:translateY(-1px)}
+
+  /* ─── Color mode: remove grayscale from all videos ─── */
+  .color-mode .hero-video-bg video{filter:brightness(0.35) contrast(1.1)}
+  .color-mode .video-moment video{filter:brightness(0.3) contrast(1.15)}
+  .color-mode .ai-banner-bg video{filter:brightness(0.12) contrast(1.2)}
+  .color-mode .ai-pipeline-bg video{filter:brightness(0.06) contrast(1.1)}
+  .color-mode .about-bg video{filter:brightness(0.06) contrast(1.1)}
+  .color-mode .services-bg video{filter:brightness(0.08) contrast(1.1)}
+  .color-mode .featured-bg video{filter:brightness(0.05) contrast(1.1)}
+  .color-mode .philosophy-bg video{filter:brightness(0.1) contrast(1.2)}
+  .color-mode .contact-bg video{filter:brightness(0.05) contrast(1.1)}
+  .nav-mobile-btn{display:none;background:none;border:1px solid var(--gborder);color:var(--white);padding:8px 20px;font-size:12px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;border-radius:8px}
+
+  /* Overlay menu */
+  .overlay-menu{position:fixed;inset:0;background:rgba(0,0,0,0.97);backdrop-filter:blur(40px);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity 0.4s}
+  .overlay-menu.open{opacity:1;pointer-events:all}
+  .overlay-menu a{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,56px);font-weight:600;color:var(--g500);text-decoration:none;text-transform:uppercase;letter-spacing:2px;transition:color 0.3s}
+  .overlay-menu a:hover{color:var(--white)}
+  .overlay-close{position:absolute;top:24px;right:32px;background:none;border:none;color:var(--g500);font-size:36px;cursor:pointer;line-height:1}
+
+  /* ─── Reveal ─── */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s cubic-bezier(0.16,1,0.3,1),transform 0.7s cubic-bezier(0.16,1,0.3,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .rd1{transition-delay:.1s}.rd2{transition-delay:.2s}.rd3{transition-delay:.3s}.rd4{transition-delay:.4s}
+
+  /* ─── HERO ─── */
+  .hero{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .hero-video-bg{position:absolute;inset:0;z-index:0}
+  .hero-video-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.35) contrast(1.1);transition:filter 0.8s ease}
+  .hero-glass-grid{position:absolute;inset:0;z-index:1;display:flex}
+  .hero-glass-cell{flex:1;border-right:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);transition:all 0.6s cubic-bezier(0.16,1,0.3,1)}
+  .hero-glass-cell:last-child{border-right:none}
+  .hero-glass-cell:nth-child(odd){background:rgba(255,255,255,0.025)}
+  .hero-glass-cell:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);backdrop-filter:blur(16px) saturate(1.4)}
+  .hero-content{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none}
+  .hero-content>*{pointer-events:auto}
+  .hero-logo-mark{width:64px;height:64px;margin-bottom:24px;filter:invert(1);opacity:0.9}
+  .hero-badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:5px;color:rgba(255,255,255,0.45);margin-bottom:24px;display:flex;align-items:center;gap:12px;justify-content:center}
+  .hero-badge::before,.hero-badge::after{content:'';width:24px;height:1px;background:rgba(255,255,255,0.2)}
+  .hero-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(52px,11vw,140px);font-weight:700;text-transform:uppercase;line-height:0.9;letter-spacing:-2px}
+  .hero-title-line{display:block}
+  .hero-title-outline{-webkit-text-stroke:1.5px rgba(255,255,255,0.9);color:transparent}
+  .hero-ai-tag{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:8px 20px;border-radius:100px;background:rgba(255,255,255,0.06);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.6)}
+  .hero-ai-tag .ai-dot{width:6px;height:6px;border-radius:50%;background:var(--white);animation:aiPulse 2s ease-in-out infinite}
+  @keyframes aiPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.8)}}
+  .hero-sub{font-size:15px;color:rgba(255,255,255,0.4);margin-top:20px;max-width:460px;line-height:1.8}
+  .hero-cta-row{display:flex;gap:16px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+  .btn-white{background:var(--white);color:var(--black);border:none;padding:14px 36px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s}
+  .btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,255,255,0.15)}
+  .btn-glass{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);color:var(--white);border:1px solid rgba(255,255,255,0.12);padding:14px 36px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s}
+  .btn-glass:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.25);transform:translateY(-2px)}
+
+
+  /* ─── Section Base ─── */
+  .section{padding:clamp(80px,10vw,140px) 0}
+  .section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:4px;color:var(--g500);margin-bottom:16px}
+  .section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,56px);font-weight:700;text-transform:uppercase;letter-spacing:-1px;margin-bottom:16px;line-height:1}
+  .section-desc{font-size:15px;color:var(--g500);max-width:500px;line-height:1.8;margin-bottom:56px}
+
+  /* ─── Video Moment ─── */
+  .video-moment{position:relative;height:80vh;min-height:500px;overflow:hidden}
+  .video-moment video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.3) contrast(1.15);transition:filter 0.8s ease}
+  .video-moment-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1),rgba(0,0,0,0.6))}
+  .video-moment-caption{position:absolute;bottom:32px;left:32px;right:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;z-index:2;opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
+  .video-moment.visible .video-moment-caption{opacity:1;transform:translateY(0)}
+  .video-moment-caption-glass{background:rgba(255,255,255,0.06);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px 28px;max-width:480px}
+  .vmc-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+  .vmc-meta{font-size:12px;color:var(--g400);font-weight:500}
+  .vmc-desc{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-top:8px}
+  .video-moment-badge{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:var(--g500);padding:10px 18px;border:1px solid rgba(255,255,255,0.1);border-radius:100px;background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);white-space:nowrap;flex-shrink:0}
+
+  /* ─── AI-Native Banner ─── */
+  .ai-banner{position:relative;overflow:hidden;border-top:1px solid var(--gborder);border-bottom:1px solid var(--gborder);padding:clamp(60px,8vw,100px) 0;text-align:center}
+  .ai-banner-bg{position:absolute;inset:0;z-index:0}
+  .ai-banner-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.12) contrast(1.2);transition:filter 0.8s ease}
+  .ai-banner .container{position:relative;z-index:2}
+  .ai-banner::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(255,255,255,0.03),transparent 70%);pointer-events:none;z-index:1}
+  .ai-banner-label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:4px;color:var(--g500);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .ai-banner-label .blink{animation:blink 1s step-end infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  .ai-banner h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,3.5vw,44px);font-weight:700;text-transform:uppercase;letter-spacing:-0.5px;max-width:700px;margin:0 auto 20px;line-height:1.2}
+  .ai-banner p{font-size:15px;color:var(--g500);max-width:520px;margin:0 auto;line-height:1.9}
+  .ai-features{display:flex;gap:16px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+  .ai-feature{padding:10px 20px;border-radius:100px;border:1px solid var(--gborder);background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--g400);transition:all 0.3s}
+  .ai-feature:hover{border-color:rgba(255,255,255,0.2);color:var(--white)}
+
+  /* ─── AI Pipeline Animation ─── */
+  .ai-pipeline{padding:clamp(80px,10vw,120px) 0;position:relative;overflow:hidden}
+  .ai-pipeline .container{position:relative;z-index:2}
+  .ai-pipeline-bg{position:absolute;inset:0;z-index:0}
+  .ai-pipeline-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.06) contrast(1.1);transition:filter 0.8s ease}
+
+  /* Pipeline flow steps */
+  .pipeline-flow{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:48px;flex-wrap:wrap}
+  .pipeline-step{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 24px;border:1px solid var(--gborder);background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border-radius:16px;min-width:160px;position:relative;opacity:0;transform:scale(0.9);transition:all 0.6s cubic-bezier(0.16,1,0.3,1)}
+  .pipeline-step.active{opacity:1;transform:scale(1);border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.06)}
+  .pipeline-step-icon{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .pipeline-step-label{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;text-align:center}
+  .pipeline-step-status{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--g500);text-transform:uppercase;letter-spacing:1px}
+  .pipeline-step.active .pipeline-step-status{color:#4ade80}
+  .pipeline-arrow{font-size:20px;color:var(--g700);padding:0 8px;opacity:0;transition:opacity 0.4s 0.2s}
+  .pipeline-arrow.active{opacity:1;color:var(--g400)}
+
+  /* Platform distribution grid */
+  .platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+  .platform-card{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,0.02);backdrop-filter:blur(16px);transition:all 0.5s cubic-bezier(0.16,1,0.3,1);opacity:0;transform:translateY(12px)}
+  .platform-card.active{opacity:1;transform:translateY(0);border-color:var(--gborder);background:rgba(255,255,255,0.04)}
+  .platform-icon{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .platform-info{flex:1;min-width:0}
+  .platform-name{font-size:13px;font-weight:600}
+  .platform-status{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g600);transition:color 0.3s}
+  .platform-card.active .platform-status{color:#4ade80}
+  .platform-check{width:18px;height:18px;border-radius:50%;border:1px solid var(--gborder);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.3s}
+  .platform-card.active .platform-check{border-color:#4ade80;background:rgba(74,222,128,0.1);color:#4ade80;font-size:10px}
+
+  /* Release status card */
+  .release-status{margin-top:40px;max-width:560px;margin-left:auto;margin-right:auto;border-radius:20px;border:1px solid var(--gborder);background:rgba(255,255,255,0.03);backdrop-filter:blur(24px);overflow:hidden;padding:32px}
+  .release-status-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+  .release-status-art{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .release-status-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700}
+  .release-status-artist{font-size:13px;color:var(--g500);font-weight:500}
+  .release-status-progress{height:4px;border-radius:4px;background:rgba(255,255,255,0.06);margin-bottom:24px;overflow:hidden}
+  .release-status-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,#4ade80,#22d3ee);width:0%;transition:width 1s cubic-bezier(0.16,1,0.3,1)}
+  .status-steps{display:flex;flex-direction:column;gap:14px}
+  .status-step{display:flex;align-items:center;gap:14px;opacity:0;transform:translateX(-10px);transition:all 0.4s}
+  .status-step.active{opacity:1;transform:translateX(0)}
+  .status-step-dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--gborder);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all 0.3s}
+  .status-step.active .status-step-dot{border-color:#4ade80;background:rgba(74,222,128,0.1);color:#4ade80}
+  .status-step-text{font-size:13px;font-weight:500;color:var(--g400)}
+  .status-step.active .status-step-text{color:var(--white)}
+  .status-step-time{font-size:11px;color:var(--g600);margin-left:auto;white-space:nowrap}
+
+  /* ─── About ─── */
+  .about-section{position:relative;overflow:hidden}
+  .about-section .container{position:relative;z-index:2}
+  .about-bg{position:absolute;inset:0;z-index:0}
+  .about-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.06) contrast(1.1);transition:filter 0.8s ease}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+  .about-text{font-size:15px;color:var(--g400);line-height:1.9;margin-bottom:20px}
+  .about-values{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+  .about-value{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;color:var(--g300)}
+  .about-value::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--white);flex-shrink:0}
+  .about-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .about-stat-card{padding:32px;text-align:center}
+  .about-stat-num{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;margin-bottom:4px}
+  .about-stat-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g500)}
+
+  /* ─── Services ─── */
+  .services-section{position:relative;overflow:hidden}
+  .services-section .container{position:relative;z-index:2}
+  .services-bg{position:absolute;inset:0;z-index:0}
+  .services-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.08) contrast(1.1);transition:filter 0.8s ease}
+  .services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .service-card{padding:36px 28px;transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+  .service-card:hover{background:var(--ghover);transform:translateY(-4px)}
+  .service-icon{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+  .service-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+  .service-desc{font-size:13px;color:var(--g500);line-height:1.8}
+
+  /* ─── Featured Artist ─── */
+  .featured-section{position:relative;overflow:hidden}
+  .featured-section .container{position:relative;z-index:2}
+  .featured-bg{position:absolute;inset:0;z-index:0}
+  .featured-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.05) contrast(1.1);transition:filter 0.8s ease}
+  .featured-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:56px;gap:24px;flex-wrap:wrap}
+  .featured-header-right{display:flex;gap:12px;flex-wrap:wrap}
+  .social-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--g400);text-decoration:none;transition:all 0.3s;border-radius:100px;border:1px solid var(--gborder)}
+  .social-btn:hover{color:var(--white);border-color:var(--white)}
+  .social-btn svg{width:16px;height:16px}
+  .featured-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start}
+  .featured-info-card{padding:48px}
+  .f-badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:var(--g500);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+  .f-badge::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--white);animation:aiPulse 2s ease-in-out infinite}
+  .f-name{font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,5vw,64px);font-weight:700;text-transform:uppercase;letter-spacing:-1px;line-height:1;margin-bottom:20px}
+  .f-genre{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g400);padding:8px 16px;border:1px solid var(--gborder);border-radius:100px;margin-bottom:24px}
+  .f-bio{font-size:15px;color:var(--g400);line-height:1.9;margin-bottom:24px}
+  .f-stats{display:flex;gap:32px;flex-wrap:wrap}
+  .f-stat-num{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;margin-bottom:2px}
+  .f-stat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g500)}
+  .featured-releases{display:flex;flex-direction:column;gap:12px}
+  .release-row{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:14px;border:1px solid var(--gborder);background:var(--glass);transition:all 0.3s}
+  .release-row:hover{background:var(--ghover);border-color:rgba(255,255,255,0.15)}
+  .r-num{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--g600);width:24px;text-align:center}
+  .r-info{flex:1}
+  .r-name{font-size:14px;font-weight:600}
+  .r-meta{font-size:11px;color:var(--g500);margin-top:2px}
+  .r-year{font-size:12px;font-weight:600;color:var(--g500)}
+
+  /* ─── Philosophy ─── */
+  .philosophy{position:relative;overflow:hidden;border-top:1px solid var(--gborder);border-bottom:1px solid var(--gborder);padding:clamp(80px,10vw,140px) 0;text-align:center}
+  .philosophy-bg{position:absolute;inset:0;z-index:0}
+  .philosophy-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.1) contrast(1.2);transition:filter 0.8s ease}
+  .philosophy .container{position:relative;z-index:2}
+  .philosophy h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,52px);font-weight:700;text-transform:uppercase;letter-spacing:-1px;line-height:1.15;max-width:800px;margin:0 auto 32px}
+  .philosophy p{font-size:16px;color:var(--g500);max-width:560px;margin:0 auto;line-height:1.9}
+
+  /* ─── Contact ─── */
+  .contact-section{position:relative;overflow:hidden;padding:clamp(80px,10vw,140px) 0 0}
+  .contact-section .container{position:relative;z-index:2}
+  .contact-bg{position:absolute;inset:0;z-index:0}
+  .contact-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.05) contrast(1.1);transition:filter 0.8s ease}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+  .contact-text{font-size:15px;color:var(--g400);line-height:1.9;margin-bottom:32px}
+  .contact-links{display:flex;flex-direction:column;gap:12px}
+  .contact-link{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--g300);text-decoration:none;transition:color 0.3s}
+  .contact-link:hover{color:var(--white)}
+  .contact-link svg{width:18px;height:18px;color:var(--g500)}
+  .contact-form-card{padding:40px}
+  .form-group{margin-bottom:20px}
+  .form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g500);margin-bottom:8px;display:block}
+  .form-input,.form-textarea{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--gborder);color:var(--white);padding:14px 18px;font-family:'Inter',sans-serif;font-size:14px;border-radius:12px;outline:none;transition:all 0.3s}
+  .form-input:focus,.form-textarea:focus{border-color:rgba(255,255,255,0.25);background:rgba(255,255,255,0.05)}
+  .form-input::placeholder,.form-textarea::placeholder{color:var(--g700)}
+  .form-textarea{min-height:120px;resize:vertical}
+  .form-submit{width:100%;background:var(--white);color:var(--black);border:none;padding:14px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:12px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s}
+  .form-submit:hover{background:var(--g200);transform:translateY(-1px)}
+
+  /* ─── Footer (flush with contact) ─── */
+  footer{border-top:1px solid var(--gborder);padding:48px clamp(20px,5vw,48px) 64px;text-align:center}
+  .footer-inner{max-width:1200px;margin:0 auto}
+  .footer-ascii{font-family:'JetBrains Mono',monospace;font-size:clamp(7px,1.2vw,14px);line-height:1.15;color:rgba(255,255,255,0.08);white-space:pre;margin-bottom:60px;user-select:none}
+  .footer-ascii.spinning{animation:spinRecord 8s linear infinite}
+  @keyframes spinRecord{0%{opacity:0.08}25%{opacity:0.12}50%{opacity:0.08}75%{opacity:0.05}100%{opacity:0.08}}
+  .footer-brand{font-family:'Space Grotesk',sans-serif;font-size:clamp(64px,12vw,160px);font-weight:700;text-transform:uppercase;letter-spacing:-4px;line-height:0.85;margin-bottom:40px;background:linear-gradient(to bottom,var(--white),rgba(255,255,255,0.2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .footer-tagline{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:6px;color:var(--g600);margin-bottom:40px}
+  .footer-socials{display:flex;gap:16px;justify-content:center;margin-bottom:40px}
+  .footer-socials a{color:var(--g600);display:flex;align-items:center;justify-content:center;text-decoration:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--gborder);transition:all 0.3s}
+  .footer-socials a:hover{color:var(--white);border-color:var(--white)}
+  .footer-socials svg{width:18px;height:18px}
+  .footer-copy{font-size:12px;color:var(--g700)}
+
+  /* ─── Login Modal ─── */
+  .login-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(20px);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s}
+  .login-overlay.open{opacity:1;pointer-events:all}
+  .login-card{width:100%;max-width:400px;padding:40px;border-radius:24px;background:rgba(255,255,255,0.04);backdrop-filter:blur(32px);border:1px solid rgba(255,255,255,0.1);position:relative}
+  .login-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--g500);font-size:24px;cursor:pointer;line-height:1}
+  .login-card h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px}
+  .login-card .login-sub{font-size:13px;color:var(--g500);margin-bottom:28px}
+  .login-card label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g500);margin-bottom:6px;display:block}
+  .login-card input{width:100%;background:rgba(255,255,255,0.03);border:1px solid var(--gborder);color:var(--white);padding:12px 16px;font-family:'Inter',sans-serif;font-size:14px;border-radius:10px;outline:none;transition:border-color 0.3s;margin-bottom:16px}
+  .login-card input:focus{border-color:rgba(255,255,255,0.25)}
+  .login-card input::placeholder{color:var(--g700)}
+  .login-card .login-btn{width:100%;background:var(--white);color:var(--black);border:none;padding:13px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:10px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s;margin-top:4px}
+  .login-card .login-btn:hover{background:var(--g200)}
+  .login-error{font-size:12px;color:#ef4444;margin-bottom:12px;display:none}
+  .login-error.show{display:block}
+
+  /* ─── Responsive ─── */
+  @media(max-width:1024px){
+    .services-grid{grid-template-columns:1fr 1fr}
+    .featured-layout,.about-grid,.contact-grid{grid-template-columns:1fr}
+    .video-moment{height:65vh;min-height:400px}
+    .video-moment-caption{flex-direction:column;align-items:flex-start}
+    .pipeline-flow{gap:12px}
+    .platform-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:768px){
+    .nav-links,.nav-cta{display:none}
+    .nav-mobile-btn{display:block}
+    .services-grid{grid-template-columns:1fr}
+    .about-stats-grid{grid-template-columns:1fr 1fr}
+    .footer-brand{font-size:clamp(48px,14vw,80px)}
+    .featured-header{flex-direction:column;align-items:flex-start}
+    .footer-inner{padding:0 12px}
+    .video-moment{height:55vh;min-height:350px}
+    .video-moment-caption{bottom:20px;left:16px;right:16px}
+    .video-moment-caption-glass{padding:16px 20px}
+    .footer-ascii{font-size:6px}
+    .pipeline-flow{flex-direction:column;gap:8px}
+    .pipeline-arrow{transform:rotate(90deg)}
+    .platform-grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── Nav ─── -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <img src="media/br-logo-star.png" alt="BR">
+      <span>Breaking Records</span>
+    </a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#artist">Roster</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="nav-cta" style="background:transparent;border:1px solid var(--gborder);color:var(--white);cursor:pointer" id="loginBtn">Login</button>
+      <a href="#contact" class="nav-cta">Get in Touch</a>
+    </div>
+    <button class="nav-mobile-btn" id="menuBtn">Menu</button>
+  </div>
+</nav>
+
+<div class="overlay-menu" id="overlayMenu">
+  <button class="overlay-close" id="closeMenu">&times;</button>
+  <a href="#about">About</a>
+  <a href="#services">Services</a>
+  <a href="#artist">Roster</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- ─── Hero ─── -->
+<section class="hero">
+  <div class="hero-video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="media/sheroz-rooftop.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero-glass-grid">
+    <div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div><div class="hero-glass-cell"></div>
+  </div>
+  <div class="hero-content">
+    <img src="media/br-logo-star.png" alt="BR" class="hero-logo-mark">
+    <h1 class="hero-title">
+      <span class="hero-title-line">Breaking</span>
+      <span class="hero-title-line hero-title-outline">Records</span>
+    </h1>
+    <div class="hero-ai-tag"><span class="ai-dot"></span> AI-Powered Label</div>
+    <p class="hero-sub">Breaking records through multinational, boundary-defying artists who bridge cultures and redefine the sound of a generation.</p>
+    <div class="hero-cta-row">
+      <button class="btn-white" onclick="document.getElementById('artist').scrollIntoView({behavior:'smooth'})">Meet the Roster</button>
+      <button class="btn-glass" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Learn More</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── Video Moment: GT Road ─── -->
+<section class="video-moment">
+  <video autoplay muted loop playsinline preload="metadata"><source src="media/gt-road.mp4" type="video/mp4"></video>
+  <div class="video-moment-overlay"></div>
+  <div class="video-moment-caption">
+    <div class="video-moment-caption-glass">
+      <div class="vmc-title">GT Road</div>
+      <div class="vmc-meta">Sheroz &middot; Official Video &middot; 2025</div>
+      <div class="vmc-desc">A cinematic journey tracing the legendary highway from Lahore to Peshawar — blending Punjabi heritage with modern hip-hop.</div>
+    </div>
+    <span class="video-moment-badge">Featured Release</span>
+  </div>
+</section>
+
+<!-- ─── AI-Native Banner ─── -->
+<section class="ai-banner">
+  <div class="ai-banner-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/sheroz-car.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div class="ai-banner-label reveal"><span class="blink">_</span> AI-NATIVE INFRASTRUCTURE</div>
+    <h2 class="reveal">We Automate The Label. Never The Music.</h2>
+    <p class="reveal">Every backend process — distribution, royalty tracking, analytics, marketing optimization — is powered by AI. The creative process stays untouched, uncompromised, and entirely human.</p>
+    <div class="ai-features reveal">
+      <span class="ai-feature">AI Distribution</span>
+      <span class="ai-feature">Smart Royalties</span>
+      <span class="ai-feature">Auto Analytics</span>
+      <span class="ai-feature">Playlist Intelligence</span>
+      <span class="ai-feature">Human Creativity</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AI Pipeline: Automated Distribution Visualization ─── -->
+<section class="ai-pipeline" id="pipeline">
+  <div class="ai-pipeline-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/no-mercy-3.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px">
+      <div class="section-label reveal">How It Works</div>
+      <h2 class="section-title reveal" style="margin-bottom:16px">One Upload. Everywhere.</h2>
+      <p class="section-desc reveal" style="max-width:560px;margin-left:auto;margin-right:auto">Drop a master file. Our AI handles the rest — distribution, registration, royalty splits, and social promotion. Automatically.</p>
+    </div>
+
+    <!-- Flow steps -->
+    <div class="pipeline-flow reveal">
+      <div class="pipeline-step" data-step="0">
+        <div class="pipeline-step-icon">&#9835;</div>
+        <div class="pipeline-step-label">Master Upload</div>
+        <div class="pipeline-step-status">Waiting...</div>
+      </div>
+      <div class="pipeline-arrow" data-step="1">&rarr;</div>
+      <div class="pipeline-step" data-step="1">
+        <div class="pipeline-step-icon">&#9881;</div>
+        <div class="pipeline-step-label">AI Processing</div>
+        <div class="pipeline-step-status">Waiting...</div>
+      </div>
+      <div class="pipeline-arrow" data-step="2">&rarr;</div>
+      <div class="pipeline-step" data-step="2">
+        <div class="pipeline-step-icon">&#9729;</div>
+        <div class="pipeline-step-label">Distribution</div>
+        <div class="pipeline-step-status">Waiting...</div>
+      </div>
+      <div class="pipeline-arrow" data-step="3">&rarr;</div>
+      <div class="pipeline-step" data-step="3">
+        <div class="pipeline-step-icon">&#9733;</div>
+        <div class="pipeline-step-label">Live</div>
+        <div class="pipeline-step-status">Waiting...</div>
+      </div>
+    </div>
+
+    <!-- Platform grid -->
+    <div class="platform-grid reveal">
+      <div class="platform-card" data-platform="0">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+        <div class="platform-info"><div class="platform-name">DistroKid</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="1">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5-2 4-2 4 2 4 2"/><path d="M7 12s2-3 5-3 5 3 5 3"/><path d="M6.5 9s2.5-4 5.5-4 5.5 4 5.5 4"/></svg></div>
+        <div class="platform-info"><div class="platform-name">Spotify</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="2">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/><path d="M20 6h-4"/></svg></div>
+        <div class="platform-info"><div class="platform-name">Apple Music</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="3">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></div>
+        <div class="platform-info"><div class="platform-name">YouTube Music</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="4">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div>
+        <div class="platform-info"><div class="platform-name">Amazon Music</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="5">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div class="platform-info"><div class="platform-name">ASCAP</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="6">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
+        <div class="platform-info"><div class="platform-name">Songtrust</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="7">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></div>
+        <div class="platform-info"><div class="platform-name">Instagram</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+      <div class="platform-card" data-platform="8">
+        <div class="platform-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></div>
+        <div class="platform-info"><div class="platform-name">TikTok</div><div class="platform-status">Pending...</div></div>
+        <div class="platform-check"></div>
+      </div>
+    </div>
+
+    <!-- Release status card -->
+    <div class="release-status reveal" id="releaseStatus">
+      <div class="release-status-header">
+        <div class="release-status-art">&#9835;</div>
+        <div>
+          <div class="release-status-title">Sada Dil</div>
+          <div class="release-status-artist">Sheroz &middot; Single &middot; 2026</div>
+        </div>
+      </div>
+      <div class="release-status-progress"><div class="release-status-bar" id="progressBar"></div></div>
+      <div class="status-steps">
+        <div class="status-step" data-step="0"><div class="status-step-dot"></div><div class="status-step-text">Uploading master file</div><div class="status-step-time"></div></div>
+        <div class="status-step" data-step="1"><div class="status-step-dot"></div><div class="status-step-text">Distributing to all platforms</div><div class="status-step-time"></div></div>
+        <div class="status-step" data-step="2"><div class="status-step-dot"></div><div class="status-step-text">Registering publishing rights</div><div class="status-step-time"></div></div>
+        <div class="status-step" data-step="3"><div class="status-step-dot"></div><div class="status-step-text">Configuring royalty splits</div><div class="status-step-time"></div></div>
+        <div class="status-step" data-step="4"><div class="status-step-dot"></div><div class="status-step-text">Scheduling social media posts</div><div class="status-step-time"></div></div>
+        <div class="status-step" data-step="5"><div class="status-step-dot"></div><div class="status-step-text">Release live on 9 platforms</div><div class="status-step-time"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── About (with video bg) ─── -->
+<section class="section about-section" id="about">
+  <div class="about-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/no-mercy-1.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="section-label reveal">About Us</div>
+        <h2 class="section-title reveal" style="margin-bottom:24px">Artist-First.<br>AI-Powered.</h2>
+        <p class="about-text reveal">Breaking Records is an AI-native independent record label. We use artificial intelligence to automate distribution, royalty tracking, analytics, and marketing — so our team can focus entirely on what matters: the artist and the music.</p>
+        <p class="about-text reveal">We will never use AI to create music. The creative process stays human. Always.</p>
+        <div class="about-values reveal">
+          <div class="about-value">AI automates the backend, not the art</div>
+          <div class="about-value">Authenticity over algorithms</div>
+          <div class="about-value">Global reach with cultural roots</div>
+          <div class="about-value">Transparent, real-time royalties</div>
+        </div>
+      </div>
+      <div class="about-stats-grid reveal">
+        <div class="about-stat-card glass"><div class="about-stat-num">500K+</div><div class="about-stat-label">Total Streams</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">44.3K</div><div class="about-stat-label">Monthly Listeners</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">15+</div><div class="about-stat-label">Releases</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">2.5M+</div><div class="about-stat-label">Total Plays</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Video Moment: No Mercy ─── -->
+<section class="video-moment">
+  <video autoplay muted loop playsinline preload="metadata"><source src="media/no-mercy-2.mp4" type="video/mp4"></video>
+  <div class="video-moment-overlay"></div>
+  <div class="video-moment-caption">
+    <div class="video-moment-caption-glass">
+      <div class="vmc-title">No Mercy</div>
+      <div class="vmc-meta">Sheroz &middot; Single &middot; 2025</div>
+      <div class="vmc-desc">Raw energy meets lyrical precision. A statement track that solidifies Sheroz's place in the South Asian hip-hop movement.</div>
+    </div>
+    <span class="video-moment-badge">Latest Single</span>
+  </div>
+</section>
+
+<!-- ─── Services (with video bg) ─── -->
+<section class="section services-section" id="services">
+  <div class="services-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/no-mercy-1.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div class="section-label reveal">What We Do</div>
+    <h2 class="section-title reveal">Services</h2>
+    <p class="section-desc reveal">End-to-end support for artists — powered by AI infrastructure.</p>
+    <div class="services-grid">
+      <div class="service-card glass reveal">
+        <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="m2 14 6-6 6 6"/><path d="m14 12 4-4 4 4"/></svg></div>
+        <div class="service-title">Artist Development</div>
+        <p class="service-desc">Sound, image, and performance refinement. We help you find your voice and amplify it.</p>
+      </div>
+      <div class="service-card glass reveal rd1">
+        <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/><path d="M16 2h-4"/><path d="M12 2v6"/></svg></div>
+        <div class="service-title">Music Production</div>
+        <p class="service-desc">Producer-led creative sessions. From studio to final master — all human, all real.</p>
+      </div>
+      <div class="service-card glass reveal rd2">
+        <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="service-title">AI Distribution</div>
+        <p class="service-desc">Automated global distribution. Your music on every platform, optimized by machine intelligence.</p>
+      </div>
+      <div class="service-card glass reveal rd3">
+        <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+        <div class="service-title">Smart Marketing</div>
+        <p class="service-desc">AI-optimized campaigns, playlist pitching, and audience targeting. Human creativity, machine precision.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Video Moment: BTS ─── -->
+<section class="video-moment">
+  <video autoplay muted loop playsinline preload="metadata"><source src="media/sheroz-car.mp4" type="video/mp4"></video>
+  <div class="video-moment-overlay"></div>
+  <div class="video-moment-caption">
+    <div class="video-moment-caption-glass">
+      <div class="vmc-title">Behind the Scenes</div>
+      <div class="vmc-meta">Sheroz &middot; BTS &middot; 2025</div>
+      <div class="vmc-desc">From studio sessions to late-night shoots — an unfiltered look at the creative process behind the music.</div>
+    </div>
+    <span class="video-moment-badge">Exclusive</span>
+  </div>
+</section>
+
+<!-- ─── Featured Artist (with video bg) ─── -->
+<section class="section featured-section" id="artist">
+  <div class="featured-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/sheroz-rooftop.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div class="featured-header">
+      <div><div class="section-label reveal">Featured Artist</div><h2 class="section-title reveal">Sheroz</h2></div>
+      <div class="featured-header-right reveal">
+        <a href="https://www.instagram.com/sherozofficial/" target="_blank" class="social-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>Instagram</a>
+        <a href="https://open.spotify.com/artist/3GVjGMgX0SKJG6A3GwrDnD" target="_blank" class="social-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5-2 4-2 4 2 4 2"/><path d="M7 12s2-3 5-3 5 3 5 3"/></svg>Spotify</a>
+        <a href="https://music.apple.com/us/artist/sheroz/724760334" target="_blank" class="social-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/></svg>Apple Music</a>
+      </div>
+    </div>
+    <div class="featured-layout">
+      <div class="featured-info-card glass-strong reveal">
+        <div class="f-badge">Now Streaming</div>
+        <div class="f-name">Sheroz</div>
+        <div class="f-genre">Hip-Hop / Punjabi / Urban Pop</div>
+        <p class="f-bio">Born in Kharian, Punjab. Based in Boston, MA. Sheroz blends West Coast hip-hop, Punjabi poetry, and urban pop. A storyteller unafraid to blur cultural lines — bridging continents with sincerity and raw emotion.</p>
+        <p class="f-bio">Featured in <strong style="color:var(--white)">Grazia Pakistan</strong>. 500K+ Spotify streams. 2.5M+ plays across platforms.</p>
+        <div class="f-stats">
+          <div><div class="f-stat-num">44.3K</div><div class="f-stat-label">Monthly Listeners</div></div>
+          <div><div class="f-stat-num">2.5M+</div><div class="f-stat-label">Total Plays</div></div>
+          <div><div class="f-stat-num">77K</div><div class="f-stat-label">Instagram</div></div>
+          <div><div class="f-stat-num">15+</div><div class="f-stat-label">Releases</div></div>
+        </div>
+      </div>
+      <div class="featured-releases reveal rd1">
+        <div class="release-row"><div class="r-num">01</div><div class="r-info"><div class="r-name">Sada Dil</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">No Mercy</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">03</div><div class="r-info"><div class="r-name">GT Road</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">04</div><div class="r-info"><div class="r-name">Dastaan</div><div class="r-meta">Single &middot; Featured in Grazia</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">05</div><div class="r-info"><div class="r-name">Gangsta Luv</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">06</div><div class="r-info"><div class="r-name">Broken Promises</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Confess</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">08</div><div class="r-info"><div class="r-name">Yaar Jigri</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">09</div><div class="r-info"><div class="r-name">Blood Runs Deep</div><div class="r-meta">Album &middot; 5 Tracks</div></div><div class="r-year">2023</div></div>
+        <div class="release-row"><div class="r-num">10</div><div class="r-info"><div class="r-name">Unfazed</div><div class="r-meta">Single</div></div><div class="r-year">2023</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Video Moment: Sada Dil ─── -->
+<section class="video-moment">
+  <video autoplay muted loop playsinline preload="metadata"><source src="media/no-mercy-3.mp4" type="video/mp4"></video>
+  <div class="video-moment-overlay"></div>
+  <div class="video-moment-caption">
+    <div class="video-moment-caption-glass">
+      <div class="vmc-title">Sada Dil</div>
+      <div class="vmc-meta">Sheroz &middot; Single &middot; 2026</div>
+      <div class="vmc-desc">The latest release from Sheroz — a deeply personal track that bridges Punjabi lyricism with contemporary R&B production.</div>
+    </div>
+    <span class="video-moment-badge">New Release</span>
+  </div>
+</section>
+
+<!-- ─── Philosophy (with video bg) ─── -->
+<section class="philosophy" id="philosophy">
+  <div class="philosophy-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/sheroz-car.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label" style="text-align:center">Philosophy</div>
+      <h2>Every Decision Starts With The Artist.</h2>
+      <p>AI handles our operations. Humans handle the art. We will never ask you to chase a trend, water down your sound, or create for an algorithm. If the music is real, the audience will find it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Contact (no bottom padding — flush with footer) ─── -->
+<section class="contact-section" id="contact">
+  <div class="contact-bg">
+    <video autoplay muted loop playsinline preload="metadata"><source src="media/gt-road.mp4" type="video/mp4"></video>
+  </div>
+  <div class="container">
+    <div class="contact-grid">
+      <div>
+        <div class="section-label reveal">Get in Touch</div>
+        <h2 class="section-title reveal" style="margin-bottom:24px">Let's Talk</h2>
+        <p class="contact-text reveal">Submit a demo, explore a partnership, or just connect — we'd love to hear from you.</p>
+        <div class="contact-links reveal">
+          <a href="mailto:izaan@breakingrecords.us" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>izaan@breakingrecords.us</a>
+          <a href="mailto:salman@breakingrecords.us" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>salman@breakingrecords.us</a>
+          <a href="https://www.instagram.com/sherozofficial/" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>@sherozofficial</a>
+          <a href="https://www.tiktok.com/@sherozofficiall" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>@sherozofficiall</a>
+          <a href="https://youtube.com/@sherozglobal" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>@sherozglobal</a>
+        </div>
+      </div>
+      <div class="contact-form-card glass-strong reveal">
+        <form onsubmit="event.preventDefault();this.querySelector('.form-submit').textContent='Sent!';setTimeout(()=>this.querySelector('.form-submit').textContent='Send Message',2000)">
+          <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" placeholder="Your name" required></div>
+          <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="you@email.com" required></div>
+          <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" placeholder="Tell us about your project, demo, or inquiry..." required></textarea></div>
+          <button type="submit" class="form-submit">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-ascii spinning" aria-hidden="true">
+              ████████████████████████
+          ████░░░░░░░░░░░░░░░░░░░░████
+       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░███
+     ██░░░░░░░░░░░░████████░░░░░░░░░░░░░██
+    ██░░░░░░░░░░██            ██░░░░░░░░░░██
+   ██░░░░░░░░██    ████████    ██░░░░░░░░██
+  ██░░░░░░░██    ██        ██    ██░░░░░░░██
+  ██░░░░░░██    ██    BR    ██    ██░░░░░░██
+  ██░░░░░░██    ██          ██    ██░░░░░░██
+  ██░░░░░░░██    ██        ██    ██░░░░░░░██
+   ██░░░░░░░░██    ████████    ██░░░░░░░░██
+    ██░░░░░░░░░░██            ██░░░░░░░░░░██
+     ██░░░░░░░░░░░░████████░░░░░░░░░░░░░██
+       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░███
+          ████░░░░░░░░░░░░░░░░░░░░████
+              ████████████████████████</div>
+    <div class="footer-brand">Breaking<br>Records</div>
+    <div class="footer-tagline">AI-Powered Record Label</div>
+    <div class="footer-socials">
+      <a href="https://www.instagram.com/sherozofficial/" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+      <a href="https://open.spotify.com/artist/3GVjGMgX0SKJG6A3GwrDnD" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5-2 4-2 4 2 4 2"/><path d="M7 12s2-3 5-3 5 3 5 3"/></svg></a>
+      <a href="https://music.apple.com/us/artist/sheroz/724760334" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/></svg></a>
+      <a href="https://youtube.com/@sherozglobal" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a>
+      <a href="https://www.tiktok.com/@sherozofficiall" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
+    </div>
+    <div class="footer-copy">&copy; 2025 Breaking Records. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<!-- ─── Login Modal ─── -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <button class="login-close" id="loginClose">&times;</button>
+    <h2>Sign In</h2>
+    <p class="login-sub">Access the Breaking Records platform</p>
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@breakingrecords.us" required>
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter password" required>
+      <div class="login-error" id="loginError">Invalid email or password</div>
+      <button type="submit" class="login-btn">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Menu
+  const menuBtn=document.getElementById('menuBtn'),overlay=document.getElementById('overlayMenu'),closeBtn=document.getElementById('closeMenu');
+  menuBtn.addEventListener('click',()=>{overlay.classList.add('open');document.body.style.overflow='hidden'});
+  closeBtn.addEventListener('click',()=>{overlay.classList.remove('open');document.body.style.overflow=''});
+  overlay.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{overlay.classList.remove('open');document.body.style.overflow=''}));
+
+  // Scroll reveal
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // Video moment caption reveal
+  const vmObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');vmObs.unobserve(e.target)}})},{threshold:0.25});
+  document.querySelectorAll('.video-moment').forEach(el=>vmObs.observe(el));
+
+  // Nav scroll
+  const navEl=document.getElementById('mainNav');
+  window.addEventListener('scroll',()=>navEl.classList.toggle('nav-scrolled',window.scrollY>50));
+
+  // ─── Scroll-based color: B&W at top, color as you scroll ───
+  window.addEventListener('scroll',()=>{
+    const scrollPercent=window.scrollY/(document.body.scrollHeight-window.innerHeight);
+    document.body.classList.toggle('color-mode',scrollPercent>0.15);
+  });
+
+  // ─── Login Modal ───
+  const loginBtn=document.getElementById('loginBtn');
+  const loginOverlay=document.getElementById('loginOverlay');
+  const loginClose=document.getElementById('loginClose');
+  const loginForm=document.getElementById('loginForm');
+  const loginError=document.getElementById('loginError');
+
+  loginBtn.addEventListener('click',()=>{loginOverlay.classList.add('open');document.body.style.overflow='hidden'});
+  loginClose.addEventListener('click',()=>{loginOverlay.classList.remove('open');document.body.style.overflow=''});
+  loginOverlay.addEventListener('click',(e)=>{if(e.target===loginOverlay){loginOverlay.classList.remove('open');document.body.style.overflow=''}});
+
+  loginForm.addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const email=document.getElementById('loginEmail').value;
+    const pass=document.getElementById('loginPassword').value;
+    if(email==='izaan@breakingrecords.us'&&pass==='admin'){
+      loginError.classList.remove('show');
+      // Set auth in localStorage so the platform recognizes the session
+      const user=JSON.stringify({id:'1',name:'Izaan Ali',email:email,role:'Admin'});
+      localStorage.setItem('br_user',user);
+      loginOverlay.classList.remove('open');
+      document.body.style.overflow='';
+      // Redirect to platform (running on Vite dev server)
+      window.location.href='http://localhost:5175';
+    } else {
+      loginError.classList.add('show');
+    }
+  });
+
+  // ─── AI Pipeline Animation (loops every 14s) ───
+  const pipelineSection=document.getElementById('pipeline');
+  let pipelineStarted=false;
+
+  const pipelineObs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting&&!pipelineStarted){
+        pipelineStarted=true;
+        runPipeline();
+      }
+    });
+  },{threshold:0.2});
+  pipelineObs.observe(pipelineSection);
+
+  function runPipeline(){
+    const steps=document.querySelectorAll('.pipeline-step');
+    const arrows=document.querySelectorAll('.pipeline-arrow');
+    const platforms=document.querySelectorAll('.platform-card');
+    const statusSteps=document.querySelectorAll('.status-step');
+    const progressBar=document.getElementById('progressBar');
+    const statusTexts=['Uploading...','Processing...','Distributing...','Live!'];
+    const platformStatuses=['Uploaded','Published','Published','Published','Published','Registered','Configured','Scheduled','Scheduled'];
+    const stepTimes=['Just now','2s ago','5s ago','8s ago','10s ago',''];
+
+    function reset(){
+      steps.forEach(s=>{s.classList.remove('active');s.querySelector('.pipeline-step-status').textContent='Waiting...'});
+      arrows.forEach(a=>a.classList.remove('active'));
+      platforms.forEach(p=>{p.classList.remove('active');p.querySelector('.platform-status').textContent='Pending...';p.querySelector('.platform-check').textContent=''});
+      statusSteps.forEach(s=>{s.classList.remove('active');s.querySelector('.status-step-dot').textContent='';s.querySelector('.status-step-time').textContent=''});
+      progressBar.style.width='0%';
+    }
+
+    function animate(){
+      reset();
+      let delay=0;
+
+      // Animate pipeline steps
+      steps.forEach((step,i)=>{
+        setTimeout(()=>{
+          step.classList.add('active');
+          step.querySelector('.pipeline-step-status').textContent=statusTexts[i]||'Done';
+          progressBar.style.width=((i+1)/4*30)+'%';
+        },delay);
+        delay+=800;
+        if(arrows[i]){
+          setTimeout(()=>arrows[i].classList.add('active'),delay-400);
+        }
+      });
+
+      // Animate platforms
+      platforms.forEach((p,i)=>{
+        setTimeout(()=>{
+          p.classList.add('active');
+          p.querySelector('.platform-status').textContent=platformStatuses[i]||'Done';
+          p.querySelector('.platform-check').textContent='✓';
+          progressBar.style.width=(30+(i+1)/9*50)+'%';
+        },delay+i*300);
+      });
+
+      // Animate release status steps
+      const statusDelay=delay+platforms.length*300;
+      statusSteps.forEach((s,i)=>{
+        setTimeout(()=>{
+          s.classList.add('active');
+          s.querySelector('.status-step-dot').textContent='✓';
+          if(stepTimes[i])s.querySelector('.status-step-time').textContent=stepTimes[i];
+          progressBar.style.width=(80+(i+1)/statusSteps.length*20)+'%';
+        },statusDelay+i*500);
+      });
+
+      // Loop
+      const totalTime=statusDelay+statusSteps.length*500+4000;
+      setTimeout(animate,totalTime);
+    }
+
+    animate();
+  }
+</script>
+</body>
+</html>
