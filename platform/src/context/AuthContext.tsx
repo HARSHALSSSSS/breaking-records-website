@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
     localStorage.removeItem('br_user')
     // Redirect back to landing page
-    window.location.href = 'http://localhost:8080'
+    window.location.href = '/'
   }, [])
 
   return (

@@ -37,7 +37,7 @@ import {
 import { useState } from 'react'
 
 const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, path: '/' },
+  { label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
   { label: 'Songs', icon: Music, path: '/songs' },
   { label: 'Releases', icon: Disc3, path: '/releases' },
   { label: 'Analytics', icon: BarChart3, path: '/analytics' },
