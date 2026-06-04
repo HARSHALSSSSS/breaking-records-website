@@ -1,6 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+/** Cloudinary hero — compressed + capped resolution for smooth autoplay */
+const HERO_VIDEO = {
+  poster:
+    'https://res.cloudinary.com/draxyhehv/video/upload/so_0,q_auto:good,w_1280,c_limit/Sheroz_-_4AM_TRAILER_1_hthufz.jpg',
+  mobile:
+    'https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_854,c_limit,f_mp4/Sheroz_-_4AM_TRAILER_1_hthufz.mp4',
+  desktop:
+    'https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_1280,c_limit,f_mp4/Sheroz_-_4AM_TRAILER_1_hthufz.mp4',
+}
+
 const LANDING_CSS = `
   .landing-wrapper *,.landing-wrapper *::before,.landing-wrapper *::after{margin:0;padding:0;box-sizing:border-box}
   :root{
@@ -39,7 +49,8 @@ const LANDING_CSS = `
   .landing-wrapper .section-glow{position:relative}
   .landing-wrapper .section-glow::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent)}
 
-  .landing-wrapper{font-family:'Inter',system-ui,sans-serif;color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;scroll-behavior:smooth}
+  .landing-wrapper{font-family:'Inter',system-ui,sans-serif;color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .landing-wrapper img,.landing-wrapper svg,.landing-wrapper video{max-width:100%}
   .landing-wrapper ::selection{background:rgba(255,255,255,0.15)}
   .landing-wrapper .container{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
 
@@ -73,7 +84,6 @@ const LANDING_CSS = `
     transition: filter 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
   }
   .landing-wrapper .hero.section-color .hero-video-bg video{filter:brightness(0.5) contrast(1.15) saturate(1.1)}
-  .landing-wrapper .hero.section-color .hero-glass-cell video{filter:brightness(0.4) contrast(1.15) saturate(1.1)}
   .landing-wrapper .video-moment.section-color video{filter:brightness(0.45) contrast(1.15) saturate(1.1)}
   .landing-wrapper .data-sources-section.section-color .ds-bg video{filter:brightness(0.2) contrast(1.15) saturate(1.1)}
   .landing-wrapper .about-section.section-color .about-bg video{filter:brightness(0.25) contrast(1.15) saturate(1.1)}
@@ -93,16 +103,14 @@ const LANDING_CSS = `
   .landing-wrapper .rd1{transition-delay:.1s}.landing-wrapper .rd2{transition-delay:.2s}.landing-wrapper .rd3{transition-delay:.3s}.landing-wrapper .rd4{transition-delay:.4s}
 
   /* ─── HERO ─── */
-  .landing-wrapper .hero{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .landing-wrapper .hero-video-bg{position:absolute;inset:0;z-index:0}
-  .landing-wrapper .hero-video-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.4) contrast(1.1)}
+  .landing-wrapper .hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000}
+  .landing-wrapper .hero-video-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .landing-wrapper .hero-video-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.12),rgba(0,0,0,0.34));pointer-events:none}
+  .landing-wrapper .hero-video-bg video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center center;filter:grayscale(1) brightness(0.4) contrast(1.1);transform:translateZ(0) scale(1.01);backface-visibility:hidden;opacity:0;transition:opacity 0.5s ease,filter 1.2s cubic-bezier(0.25,0.46,0.45,0.94)}
+  .landing-wrapper .hero-video-bg.is-ready video{opacity:1}
   .landing-wrapper .hero-glass-grid{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:1.3fr 0.7fr 1fr;grid-template-rows:1.2fr 0.8fr;gap:1px}
-  .landing-wrapper .hero-glass-cell{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);backdrop-filter:blur(4px) saturate(1.1);-webkit-backdrop-filter:blur(4px) saturate(1.1);transition:all 0.6s cubic-bezier(0.16,1,0.3,1)}
-  .landing-wrapper .hero-glass-cell video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.25) contrast(1.1);transition:filter 1.2s ease}
-  .landing-wrapper .hero-glass-cell::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.3);backdrop-filter:blur(1px);transition:all 0.5s}
-  .landing-wrapper .hero-glass-cell:hover::after{background:rgba(0,0,0,0.1);backdrop-filter:blur(0px)}
-  .landing-wrapper .hero-glass-cell:hover video{filter:grayscale(0.3) brightness(0.4) contrast(1.15) saturate(1.2)}
-  .landing-wrapper .hero.section-color .hero-glass-cell video{filter:brightness(0.35) contrast(1.15) saturate(1.05)}
+  .landing-wrapper .hero-glass-cell{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.03);backdrop-filter:blur(6px) saturate(1.15);-webkit-backdrop-filter:blur(6px) saturate(1.15);transition:background 0.5s ease,border-color 0.5s ease}
+  .landing-wrapper .hero-glass-cell:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
   .landing-wrapper .hero-content{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none}
   .landing-wrapper .hero-content>*{pointer-events:auto}
   .landing-wrapper .hero-logo-mark{width:64px;height:64px;margin-bottom:24px;filter:invert(1);opacity:0.9}
@@ -332,26 +340,89 @@ const LANDING_CSS = `
   @media(max-width:1024px){
     .landing-wrapper .services-grid{grid-template-columns:1fr 1fr}
     .landing-wrapper .featured-layout,.landing-wrapper .about-grid,.landing-wrapper .contact-grid{grid-template-columns:1fr}
+    .landing-wrapper .about-grid{gap:40px}
+    .landing-wrapper .contact-grid{gap:32px}
     .landing-wrapper .video-moment{height:65vh;min-height:400px}
     .landing-wrapper .video-moment-caption{flex-direction:column;align-items:flex-start}
-    .landing-wrapper .ds-layout{grid-template-columns:1fr}
-    .landing-wrapper .ds-sources-grid{grid-template-columns:1fr 1fr 1fr}
-    .landing-wrapper .featured-layout{grid-template-columns:1fr}
+    .landing-wrapper .video-moment-caption-glass{max-width:100%}
+    .landing-wrapper .ds-layout{grid-template-columns:1fr;gap:32px}
+    .landing-wrapper .ds-agent,.landing-wrapper .ds-right{width:100%}
+    .landing-wrapper .ds-sources-grid{grid-template-columns:repeat(3,1fr)}
+    .landing-wrapper .featured-layout{gap:32px}
     .landing-wrapper .featured-info-top{flex-direction:column}
     .landing-wrapper .sheroz-pfp{width:100%;height:240px}
+    .landing-wrapper .hero-glass-grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
   }
   @media(max-width:768px){
+    .landing-wrapper nav{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+    .landing-wrapper .nav-inner{height:60px}
     .landing-wrapper .nav-links,.landing-wrapper .nav-cta{display:none}
     .landing-wrapper .nav-mobile-btn{display:block}
+    .landing-wrapper .nav-logo span{font-size:12px;letter-spacing:2px}
+    .landing-wrapper .hero-glass-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
+    .landing-wrapper .hero-glass-cell{backdrop-filter:blur(4px) saturate(1.1);-webkit-backdrop-filter:blur(4px) saturate(1.1)}
+    .landing-wrapper .hero-content{padding:calc(68px + env(safe-area-inset-top,0px)) 20px 36px}
+    .landing-wrapper .hero-logo-mark{width:52px;height:52px;margin-bottom:18px}
+    .landing-wrapper .hero-title{font-size:clamp(40px,12vw,72px);letter-spacing:-1px}
+    .landing-wrapper .hero-title-outline{-webkit-text-stroke-width:1px}
+    .landing-wrapper .hero-sub{font-size:14px;max-width:100%;padding:0 4px}
+    .landing-wrapper .hero-ai-tag{font-size:10px;letter-spacing:2px;padding:8px 16px}
+    .landing-wrapper .hero-cta-row{width:100%;max-width:300px;flex-direction:column;align-items:stretch;gap:12px;margin-top:22px}
+    .landing-wrapper .btn-white,.landing-wrapper .btn-glass{width:100%;padding:15px 24px;text-align:center}
+    .landing-wrapper .section{padding:clamp(64px,14vw,96px) 0}
+    .landing-wrapper .section-desc{margin-bottom:40px;font-size:14px}
     .landing-wrapper .services-grid{grid-template-columns:1fr}
+    .landing-wrapper .service-card{padding:28px 22px}
     .landing-wrapper .about-stats-grid{grid-template-columns:1fr 1fr}
-    .landing-wrapper .footer-brand{font-size:clamp(48px,14vw,80px)}
-    .landing-wrapper .featured-header{flex-direction:column;align-items:flex-start}
+    .landing-wrapper .about-stat-card{padding:24px 20px}
+    .landing-wrapper .about-stat-num{font-size:30px}
+    .landing-wrapper .footer-brand{font-size:clamp(48px,14vw,80px);letter-spacing:-2px}
+    .landing-wrapper .footer-tagline{letter-spacing:4px;font-size:11px}
+    .landing-wrapper .featured-header{flex-direction:column;align-items:flex-start;margin-bottom:40px}
+    .landing-wrapper .featured-header-right{width:100%}
+    .landing-wrapper .social-btn{flex:1 1 auto;justify-content:center;min-width:calc(50% - 6px)}
     .landing-wrapper .footer-inner{padding:0 12px}
+    .landing-wrapper .footer-socials{flex-wrap:wrap}
     .landing-wrapper .video-moment{height:55vh;min-height:350px}
-    .landing-wrapper .video-moment-caption{bottom:20px;left:16px;right:16px}
+    .landing-wrapper .video-moment-caption{bottom:20px;left:16px;right:16px;gap:16px}
     .landing-wrapper .video-moment-caption-glass{padding:16px 20px}
-    .landing-wrapper .ds-sources-grid{grid-template-columns:1fr 1fr}
+    .landing-wrapper .video-moment-badge{align-self:flex-start;white-space:normal}
+    .landing-wrapper .ds-connect-lines-left,.landing-wrapper .ds-connect-lines-right{display:none}
+    .landing-wrapper .ds-lines-and-sources{flex-direction:column;align-items:stretch}
+    .landing-wrapper .ds-sources-grid{grid-template-columns:1fr 1fr;gap:8px}
+    .landing-wrapper .ds-source-name{font-size:11px;white-space:normal}
+    .landing-wrapper .ds-center{padding:0}
+    .landing-wrapper .release-status{padding:24px 22px}
+    .landing-wrapper .status-step-time{display:none}
+    .landing-wrapper .featured-info-card{padding:32px 24px}
+    .landing-wrapper .f-bio{font-size:14px}
+    .landing-wrapper .f-stats{gap:20px}
+    .landing-wrapper .contact-form-card{padding:28px 22px}
+    .landing-wrapper .overlay-menu{padding:env(safe-area-inset-top,0) 24px env(safe-area-inset-bottom,0)}
+    .landing-wrapper .overlay-close{top:max(20px,env(safe-area-inset-top,20px));right:20px}
+    .landing-wrapper .login-overlay{padding:16px}
+    .landing-wrapper .login-card{padding:32px 24px}
+  }
+  @media(max-width:480px){
+    .landing-wrapper .container{padding:0 16px}
+    .landing-wrapper nav{padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+    .landing-wrapper .nav-logo img{height:24px;width:24px}
+    .landing-wrapper .nav-logo span{display:none}
+    .landing-wrapper .hero-title{font-size:clamp(36px,11.5vw,56px)}
+    .landing-wrapper .hero-sub{font-size:13px;line-height:1.7}
+    .landing-wrapper .about-stats-grid{grid-template-columns:1fr}
+    .landing-wrapper .ds-sources-grid{grid-template-columns:1fr}
+    .landing-wrapper .social-btn{min-width:100%}
+    .landing-wrapper .f-stats{flex-direction:column;gap:16px}
+    .landing-wrapper .featured-info-card{padding:28px 20px}
+    .landing-wrapper .f-name{font-size:clamp(32px,10vw,44px)}
+    .landing-wrapper .footer-brand{letter-spacing:-1px}
+    .landing-wrapper .vmc-title{font-size:16px}
+    .landing-wrapper .vmc-desc{font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .landing-wrapper{scroll-behavior:auto}
+    .landing-wrapper .reveal,.landing-wrapper .hero-video-bg video,.landing-wrapper .footer-blob,.landing-wrapper .ai-dot{transition:none;animation:none}
   }
 `
 
@@ -387,18 +458,19 @@ const LANDING_HTML = `
 
 <!-- Hero -->
 <section class="hero">
-  <div class="hero-video-bg">
-    <video autoplay muted loop playsinline>
-      <source src="/media/sheroz-rooftop.mp4" type="video/mp4">
+  <div class="hero-video-bg" id="heroVideoBg">
+    <video autoplay muted loop playsinline webkit-playsinline preload="auto" fetchpriority="high" aria-hidden="true" poster="${HERO_VIDEO.poster}">
+      <source media="(max-width: 768px)" src="${HERO_VIDEO.mobile}" type="video/mp4">
+      <source src="${HERO_VIDEO.desktop}" type="video/mp4">
     </video>
   </div>
   <div class="hero-glass-grid">
-    <div class="hero-glass-cell"><video autoplay muted loop playsinline preload="auto"><source src="/media/sheroz-rooftop.mp4" type="video/mp4"></video></div>
-    <div class="hero-glass-cell"><video autoplay muted loop playsinline preload="auto"><source src="/media/no-mercy-1.mp4" type="video/mp4"></video></div>
-    <div class="hero-glass-cell"><video autoplay muted loop playsinline preload="auto"><source src="/media/gt-road.mp4" type="video/mp4"></video></div>
-    <div class="hero-glass-cell"><video autoplay muted loop playsinline preload="auto"><source src="/media/sheroz-car.mp4" type="video/mp4"></video></div>
-    <div class="hero-glass-cell"><video autoplay muted loop playsinline preload="auto"><source src="/media/no-mercy-2.mp4" type="video/mp4"></video></div>
-    <div class="hero-glass-cell"><video autoplay muted loop playsinline preload="auto"><source src="/media/no-mercy-3.mp4" type="video/mp4"></video></div>
+    <div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div>
+    <div class="hero-glass-cell"></div>
   </div>
   <div class="hero-content">
     <img src="/media/br-logo-star.png" alt="BR" class="hero-logo-mark">
@@ -417,7 +489,7 @@ const LANDING_HTML = `
 
 <!-- Video Moment: GT Road -->
 <section class="video-moment">
-  <video autoplay muted loop playsinline preload="auto"><source src="/media/gt-road.mp4" type="video/mp4"></video>
+  <video autoplay muted loop playsinline webkit-playsinline preload="auto"><source src="https://res.cloudinary.com/draxyhehv/video/upload/q_auto:good,w_1920,h_1080,c_fill/REEL_2_-_upscaled_1_1_eruar5.mp4" type="video/mp4"></video>
   <div class="video-moment-overlay"></div>
   <div class="video-moment-caption">
     <div class="video-moment-caption-glass">
@@ -593,7 +665,7 @@ const LANDING_HTML = `
 
 <!-- Video Moment: No Mercy -->
 <section class="video-moment">
-  <video autoplay muted loop playsinline preload="auto"><source src="/media/no-mercy-2.mp4" type="video/mp4"></video>
+  <video autoplay muted loop playsinline webkit-playsinline preload="auto"><source src="https://res.cloudinary.com/draxyhehv/video/upload/q_auto:good,w_1920,h_1080,c_fill/no_mercy_reel_1_1_il5non.mp4" type="video/mp4"></video>
   <div class="video-moment-overlay"></div>
   <div class="video-moment-caption">
     <div class="video-moment-caption-glass">
@@ -720,10 +792,92 @@ const LANDING_HTML = `
 function initLandingScripts(container: HTMLElement, navigate: (path: string) => void) {
   const cleanups: (() => void)[] = []
 
-  // Force-play all videos (they may have been paused while hidden)
-  container.querySelectorAll('video').forEach(v => {
-    v.play().catch(() => {})
+  const ensurePlaying = (video: HTMLVideoElement) => {
+    if (document.hidden) return
+    if (video.paused || video.ended) {
+      const playPromise = video.play()
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {})
+    }
+  }
+
+  const primeVideo = (video: HTMLVideoElement, priority = false) => {
+    video.muted = true
+    video.defaultMuted = true
+    video.loop = true
+    video.playsInline = true
+    video.preload = priority ? 'auto' : 'metadata'
+    video.setAttribute('autoplay', '')
+    video.setAttribute('muted', '')
+    video.setAttribute('loop', '')
+    video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', '')
+    video.setAttribute('disableremoteplayback', '')
+    ;(video as HTMLVideoElement & { disablePictureInPicture?: boolean }).disablePictureInPicture = true
+    if (priority && video.readyState === 0) video.load()
+    ensurePlaying(video)
+  }
+
+  const wirePlayback = (video: HTMLVideoElement) => {
+    const onPlay = () => ensurePlaying(video)
+    const onStall = () => window.setTimeout(() => ensurePlaying(video), 200)
+    ;['canplay', 'playing'].forEach(eventName => video.addEventListener(eventName, onPlay, { passive: true }))
+    ;['stalled', 'waiting'].forEach(eventName => video.addEventListener(eventName, onStall, { passive: true }))
+    cleanups.push(() => {
+      ;['canplay', 'playing'].forEach(eventName => video.removeEventListener(eventName, onPlay))
+      ;['stalled', 'waiting'].forEach(eventName => video.removeEventListener(eventName, onStall))
+    })
+  }
+
+  const heroBg = container.querySelector('#heroVideoBg') as HTMLElement | null
+  const heroVideo = heroBg?.querySelector('video') as HTMLVideoElement | null
+  if (heroVideo && heroBg) {
+    primeVideo(heroVideo, true)
+    wirePlayback(heroVideo)
+    const markReady = () => heroBg.classList.add('is-ready')
+    if (heroVideo.readyState >= 2) markReady()
+    else heroVideo.addEventListener('canplay', markReady, { once: true })
+  }
+
+  const deferredVideos = Array.from(container.querySelectorAll('video')).filter(
+    v => !v.closest('.hero-video-bg'),
+  ) as HTMLVideoElement[]
+
+  deferredVideos.forEach(video => {
+    primeVideo(video, false)
+    wirePlayback(video)
   })
+
+  const lazyObs = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        const video = entry.target as HTMLVideoElement
+        if (video.dataset.lazyPrimed === '1') return
+        video.dataset.lazyPrimed = '1'
+        video.preload = 'auto'
+        if (video.readyState === 0) video.load()
+        ensurePlaying(video)
+        lazyObs.unobserve(video)
+      })
+    },
+    { rootMargin: '280px 0px', threshold: 0.01 },
+  )
+  deferredVideos.forEach(video => lazyObs.observe(video))
+  cleanups.push(() => lazyObs.disconnect())
+
+  const handleVisibilityChange = () => {
+    if (!document.hidden && heroVideo) {
+      primeVideo(heroVideo, true)
+      ensurePlaying(heroVideo)
+    }
+  }
+  const onPageShow = () => {
+    if (heroVideo) primeVideo(heroVideo, true)
+  }
+  window.addEventListener('pageshow', onPageShow, { passive: true })
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  cleanups.push(() => window.removeEventListener('pageshow', onPageShow))
+  cleanups.push(() => document.removeEventListener('visibilitychange', handleVisibilityChange))
 
   // Menu
   const menuBtn = container.querySelector('#menuBtn') as HTMLElement
@@ -1228,6 +1382,23 @@ export default function Landing() {
     fontLink.setAttribute('data-landing', 'true')
     document.head.appendChild(fontLink)
 
+    // Prime hero video CDN + file while splash runs
+    const preconnect = document.createElement('link')
+    preconnect.rel = 'preconnect'
+    preconnect.href = 'https://res.cloudinary.com'
+    preconnect.crossOrigin = 'anonymous'
+    preconnect.setAttribute('data-landing', 'true')
+    document.head.appendChild(preconnect)
+
+    const heroPreload = document.createElement('link')
+    heroPreload.rel = 'preload'
+    heroPreload.as = 'video'
+    heroPreload.type = 'video/mp4'
+    heroPreload.href =
+      window.matchMedia('(max-width: 768px)').matches ? HERO_VIDEO.mobile : HERO_VIDEO.desktop
+    heroPreload.setAttribute('data-landing', 'true')
+    document.head.appendChild(heroPreload)
+
     // Override body for landing page
     const prevBg = document.body.style.backgroundColor
     const prevColor = document.body.style.color
@@ -1343,6 +1514,16 @@ export default function Landing() {
     requestAnimationFrame(animatePixels)
   }, [])
 
+  // Start hero buffering as soon as markup is in the DOM (during splash)
+  useEffect(() => {
+    const hero = containerRef.current?.querySelector('#heroVideoBg video') as HTMLVideoElement | null
+    if (!hero) return
+    hero.muted = true
+    hero.defaultMuted = true
+    hero.preload = 'auto'
+    if (hero.readyState === 0) hero.load()
+  }, [])
+
   // Init landing scripts after splash is done
   useEffect(() => {
     if (splashDone && containerRef.current) {
@@ -1375,7 +1556,7 @@ export default function Landing() {
 
 function initScrollEffects(container: HTMLElement) {
   // Parallax on video backgrounds
-  const videoBgs = container.querySelectorAll('.hero-video-bg, .about-bg, .services-bg, .featured-bg, .ds-bg')
+  const videoBgs = container.querySelectorAll('.about-bg, .services-bg, .featured-bg, .ds-bg')
 
   const handleParallax = () => {
     videoBgs.forEach(bg => {
