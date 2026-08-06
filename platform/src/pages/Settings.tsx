@@ -46,7 +46,7 @@ export default function Settings() {
           <CardTitle className="text-[13px] font-semibold flex items-center gap-2">
             <Key className="h-4 w-4" strokeWidth={1.8} /> API Keys
           </CardTitle>
-          <CardDescription className="text-xs">Connect AI services to power the assistant</CardDescription>
+          <CardDescription className="text-xs">Connect services used by the label assistant</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
@@ -63,7 +63,7 @@ export default function Settings() {
               </Button>
             </div>
             <p className="text-[11px] text-[var(--muted-foreground)]">
-              Powers the AI assistant with live Claude responses. Without a key, the assistant uses cached sample data.
+              Enables live assistant responses. Without a key, the assistant uses cached sample data.
               Get a key at <a href="https://console.anthropic.com" target="_blank" className="underline">console.anthropic.com</a>
             </p>
           </div>

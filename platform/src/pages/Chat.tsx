@@ -80,12 +80,12 @@ export default function Chat() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Assistant</h1>
-          <p className="text-[13px] text-[var(--muted-foreground)]">AI-powered label intelligence</p>
+          <p className="text-[13px] text-[var(--muted-foreground)]">Label catalog and release support</p>
         </div>
         {!hasApiKey && (
           <Button variant="outline" size="sm" className="gap-2 text-xs" onClick={() => navigate('/settings')}>
             <Key className="h-3.5 w-3.5" />
-            Add API Key for live AI
+            Add API Key
           </Button>
         )}
       </div>
@@ -181,7 +181,7 @@ export default function Chat() {
             </div>
             {!hasApiKey && (
               <p className="text-center text-[11px] text-[var(--muted-foreground)] mt-2">
-                Using cached responses — add your Anthropic API key in Settings for live AI
+                Using cached responses — add your Anthropic API key in Settings for live answers
               </p>
             )}
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 /** Cloudinary hero — compressed + capped resolution for smooth autoplay */
@@ -9,6 +9,50 @@ const HERO_VIDEO = {
     'https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_854,c_limit,f_mp4/Sheroz_-_4AM_TRAILER_1_hthufz.mp4',
   desktop:
     'https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_1280,c_limit,f_mp4/Sheroz_-_4AM_TRAILER_1_hthufz.mp4',
+}
+
+/** Compress Cloudinary delivery for smooth, lightweight playback */
+const cv = (publicPath: string, w = 720) =>
+  `https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_${w},c_limit,f_mp4/${publicPath}`
+
+const cp = (publicPath: string, w = 720) =>
+  `https://res.cloudinary.com/draxyhehv/video/upload/so_0,q_auto:good,w_${w},c_fill,f_jpg/${publicPath}`
+
+const RELEASE_REELS = {
+  haseen: cv('Haseen_REEL_Cut_2_online-video-cutter.com_1_iur6fb.mp4', 640),
+  fourAm: cv('4AM_Reel_1_Center_Crop_online-video-cutter.com_m7klbq.mp4', 640),
+  gtRoad: cv('REEL_2_-_upscaled_1_1_eruar5.mp4', 640),
+  brokenPromises: cv('Out_Now_Reel_1_1_1_cho0lv.mp4', 640),
+  mission: cv('GHOUR_ikn4km.mp4', 640),
+  sadaDil: cv('SaDa_Dil_reel_2_xamsjv.mp4', 640),
+  noMercy: cv('no_mercy_reel_2_1_tn37de.mp4', 640),
+}
+
+const RELEASE_POSTERS = {
+  haseen: cp('Haseen_REEL_Cut_2_online-video-cutter.com_1_iur6fb', 640),
+  fourAm: cp('4AM_Reel_1_Center_Crop_online-video-cutter.com_m7klbq', 640),
+  gtRoad: cp('REEL_2_-_upscaled_1_1_eruar5', 640),
+  brokenPromises: cp('Out_Now_Reel_1_1_1_cho0lv', 640),
+  mission: cp('GHOUR_ikn4km', 640),
+  sadaDil: cp('SaDa_Dil_reel_2_xamsjv', 640),
+  noMercy: cp('no_mercy_reel_2_1_tn37de', 640),
+}
+
+function renderReleaseVideo(src: string, variantClass: string, poster = '') {
+  if (!src) {
+    return `
+      <div class="release-video-fallback ${variantClass}" aria-hidden="true">
+        <div class="release-video-fallback-orb"></div>
+        <div class="release-video-fallback-line"></div>
+      </div>
+    `
+  }
+
+  return `
+    <video muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" class="${variantClass}"${poster ? ` poster="${poster}"` : ''} data-src="${src}">
+      <source data-src="${src}" type="video/mp4">
+    </video>
+  `
 }
 
 const LANDING_CSS = `
@@ -25,17 +69,15 @@ const LANDING_CSS = `
   }
 
   /* ─── Splash Screen ─── */
-  .splash-screen{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));transition:opacity 0.8s cubic-bezier(0.4,0,0.2,1)}
-  .splash-screen.splash-exit{opacity:0}
-  .splash-ascii-wrap{position:relative;max-width:92vw;overflow:hidden}
-  .splash-ascii-wrap pre{font-family:'JetBrains Mono','Courier New',monospace;font-size:clamp(8px,1.1vw,12px);line-height:1.25;letter-spacing:0.05em;margin:0;padding:0;user-select:none}
-  .splash-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(12px,1.8vw,18px);font-weight:700;text-transform:uppercase;letter-spacing:10px;color:#111;margin-top:40px;opacity:0;transition:opacity 0.6s ease,transform 0.6s ease;transform:translateY(8px);position:relative}
-  .splash-title.show{opacity:1;transform:translateY(0)}
-  .splash-title-wrap{position:relative}
-  .splash-title-canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:none}
+  .splash-screen{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));transition:opacity 0.7s cubic-bezier(0.4,0,0.2,1)}
+  .splash-screen.splash-exit{opacity:0;pointer-events:none}
+  .splash-logo{width:min(160px,42vw);height:auto;object-fit:contain;opacity:0;transform:scale(0.94);animation:splashLogoIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards}
+  .splash-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(12px,1.8vw,16px);font-weight:700;text-transform:uppercase;letter-spacing:8px;color:#111;opacity:0;transform:translateY(8px);animation:splashTitleIn 0.6s ease 0.25s forwards}
+  @keyframes splashLogoIn{to{opacity:1;transform:scale(1)}}
+  @keyframes splashTitleIn{to{opacity:1;transform:translateY(0)}}
 
   /* ─── Film Grain Overlay ─── */
-  .landing-wrapper::after{content:'';position:fixed;inset:0;z-index:99;pointer-events:none;opacity:0.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:128px 128px}
+  .landing-wrapper::after{content:'';position:fixed;inset:0;z-index:99;pointer-events:none;opacity:0.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:128px 128px}
 
   /* ─── Scroll-triggered effects ─── */
   .landing-wrapper .parallax-video{transition:transform 0.1s linear}
@@ -140,7 +182,7 @@ const LANDING_CSS = `
 
   /* ─── Video Moment ─── */
   .landing-wrapper .video-moment{position:relative;height:80vh;min-height:500px;overflow:hidden}
-  .landing-wrapper .video-moment video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.35) contrast(1.15)}
+  .landing-wrapper .video-moment video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.42) contrast(1.08);transform:translateZ(0)}
   .landing-wrapper .video-moment-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1),rgba(0,0,0,0.6))}
   .landing-wrapper .video-moment-caption{position:absolute;bottom:32px;left:32px;right:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;z-index:2;opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
   .landing-wrapper .video-moment.visible .video-moment-caption{opacity:1;transform:translateY(0)}
@@ -151,6 +193,37 @@ const LANDING_CSS = `
   .landing-wrapper .video-moment-badge{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:var(--g500);padding:10px 18px;border:1px solid rgba(255,255,255,0.1);border-radius:100px;background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);white-space:nowrap;flex-shrink:0}
 
   /* ─── Data Sources Section (replaces AI Banner + Pipeline top) ─── */
+  /* ─── New Release Spotlight ─── */
+  .landing-wrapper .new-release-section{position:relative;overflow:hidden;padding:clamp(72px,8vw,112px) 0;background:
+    radial-gradient(circle at top left,rgba(255,255,255,0.06),transparent 32%),
+    radial-gradient(circle at 85% 20%,rgba(255,255,255,0.05),transparent 28%),
+    linear-gradient(180deg,rgba(8,8,10,1) 0%,rgba(14,14,17,1) 100%)}
+  .landing-wrapper .new-release-section::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.025),transparent 35%,rgba(255,255,255,0.02));pointer-events:none}
+  .landing-wrapper .new-release-section .container{position:relative;z-index:2}
+  .landing-wrapper .new-release-kicker{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;margin-bottom:36px}
+  .landing-wrapper .new-release-heading{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,3vw,34px);font-weight:700;text-transform:uppercase;letter-spacing:5px;color:var(--white);position:relative}
+  .landing-wrapper .new-release-heading-line{display:flex;align-items:center;gap:14px;justify-content:center}
+  .landing-wrapper .new-release-heading-line::before,.landing-wrapper .new-release-heading-line::after{content:'';width:42px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent)}
+  .landing-wrapper .new-release-sub{font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--g500)}
+  .landing-wrapper .new-release-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch;max-width:980px;margin:0 auto}
+  .landing-wrapper .new-release-card{position:relative;overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,0.14);background:#0a0a0c;aspect-ratio:3/4;max-height:520px;min-height:0;box-shadow:0 20px 60px rgba(0,0,0,0.28);isolation:isolate;transition:transform 0.45s cubic-bezier(0.16,1,0.3,1),border-color 0.35s ease,box-shadow 0.45s ease}
+  .landing-wrapper .new-release-card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,0.28);box-shadow:0 28px 80px rgba(0,0,0,0.4)}
+  .landing-wrapper .release-video-layer{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .landing-wrapper .release-video-layer video{width:100%;height:100%;object-fit:cover;object-position:center center;background:#050507;filter:brightness(0.62) contrast(1.06);transform:translateZ(0) scale(1.02);transition:transform 0.7s ease,filter 0.45s ease}
+  .landing-wrapper .new-release-card:hover .release-video-layer video{transform:translateZ(0) scale(1.06);filter:brightness(0.72) contrast(1.08)}
+  .landing-wrapper .new-release-card::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0.05) 0%,rgba(0,0,0,0.15) 42%,rgba(0,0,0,0.82) 100%)}
+  .landing-wrapper .new-release-card::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06)}
+  .landing-wrapper .new-release-card-body{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:20px 20px 22px}
+  .landing-wrapper .new-release-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .landing-wrapper .new-release-index{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:2px;color:rgba(255,255,255,0.55)}
+  .landing-wrapper .new-release-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.14);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:rgba(255,255,255,0.9)}
+  .landing-wrapper .new-release-badge-dot{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,0.12);animation:aiPulse 2s ease-in-out infinite}
+  .landing-wrapper .new-release-card-caption{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+  .landing-wrapper .new-release-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,0.55)}
+  .landing-wrapper .new-release-song{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-1.5px;line-height:0.92;text-transform:uppercase;margin:0;text-align:left;text-shadow:0 8px 28px rgba(0,0,0,0.45)}
+  .landing-wrapper .new-release-card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.62)}
+  .landing-wrapper .new-release-card-meta span{opacity:0.45}
+  .landing-wrapper .new-release-card--primary .new-release-song,.landing-wrapper .new-release-card--secondary .new-release-song{max-width:none;font-size:clamp(32px,4vw,48px)}
   .landing-wrapper .data-sources-section{padding:var(--section-y) 0;position:relative;overflow:hidden}
   .landing-wrapper .data-sources-section .container{position:relative;z-index:2}
   .landing-wrapper .ds-bg{position:absolute;inset:0;z-index:0}
@@ -247,8 +320,11 @@ const LANDING_CSS = `
   .landing-wrapper .social-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--g400);text-decoration:none;transition:all 0.3s;border-radius:100px;border:1px solid var(--gborder)}
   .landing-wrapper .social-btn:hover{color:var(--white);border-color:var(--white)}
   .landing-wrapper .social-btn svg{width:16px;height:16px}
-  .landing-wrapper .featured-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:start}
-  .landing-wrapper .featured-info-card{padding:48px}
+  .landing-wrapper .featured-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:stretch}
+  .landing-wrapper .featured-info-card{position:relative;overflow:hidden;padding:48px;min-height:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,0.32),rgba(0,0,0,0.58));border:1px solid rgba(255,255,255,0.12)}
+  .landing-wrapper .featured-info-card::before{content:'';position:absolute;inset:0;background:url('/sheroz-profile.jpeg') center 18%/cover no-repeat;filter:brightness(0.48) contrast(1.05) saturate(1.04);transform:scale(1.02);z-index:0}
+  .landing-wrapper .featured-info-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,0.12),rgba(0,0,0,0.58) 70%);z-index:1}
+  .landing-wrapper .featured-info-card > *{position:relative;z-index:2}
   .landing-wrapper .featured-info-top{display:flex;gap:32px;margin-bottom:24px;align-items:flex-start}
   .landing-wrapper .sheroz-pfp{width:180px;height:220px;border-radius:16px;object-fit:cover;border:1px solid var(--gborder);flex-shrink:0}
   .landing-wrapper .featured-info-text{flex:1;min-width:0}
@@ -257,10 +333,10 @@ const LANDING_CSS = `
   .landing-wrapper .f-name{font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,5vw,64px);font-weight:700;text-transform:uppercase;letter-spacing:-1px;line-height:1;margin-bottom:20px}
   .landing-wrapper .f-genre{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g400);padding:8px 16px;border:1px solid var(--gborder);border-radius:100px;margin-bottom:24px}
   .landing-wrapper .f-bio{font-size:15px;color:var(--g400);line-height:1.9;margin-bottom:24px}
-  .landing-wrapper .f-stats{display:flex;gap:32px;flex-wrap:wrap}
+  .landing-wrapper .f-stats{display:flex;gap:32px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
   .landing-wrapper .f-stat-num{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;margin-bottom:2px}
   .landing-wrapper .f-stat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g500)}
-  .landing-wrapper .featured-releases{display:flex;flex-direction:column;gap:12px}
+  .landing-wrapper .featured-releases{display:flex;flex-direction:column;gap:12px;height:100%}
   .landing-wrapper .release-row{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:14px;border:1px solid var(--gborder);background:var(--glass);transition:all 0.3s}
   .landing-wrapper .release-row:hover{background:var(--ghover);border-color:rgba(255,255,255,0.15)}
   .landing-wrapper .r-num{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--g600);width:24px;text-align:center}
@@ -270,6 +346,31 @@ const LANDING_CSS = `
   .landing-wrapper .r-year{font-size:12px;font-weight:600;color:var(--g500)}
   .landing-wrapper .release-view-all{display:block;text-align:center;padding:14px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g400);text-decoration:none;border:1px solid var(--gborder);border-radius:14px;margin-top:4px;transition:all 0.3s}
   .landing-wrapper .release-view-all:hover{color:var(--white);border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.04)}
+
+  /* Animated release strip */
+  .landing-wrapper .release-strip-section{position:relative;overflow:hidden;padding:0 0 var(--section-y)}
+  .landing-wrapper .release-strip-shell{position:relative;overflow:hidden;border-radius:34px;border:1px solid rgba(255,255,255,0.12);background:linear-gradient(180deg,#111114 0%,#08080a 100%);box-shadow:0 24px 80px rgba(0,0,0,0.32)}
+  .landing-wrapper .release-strip-shell::before{content:'';position:absolute;inset:0;background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.08),transparent 24%),
+    radial-gradient(circle at bottom left,rgba(255,255,255,0.06),transparent 28%);
+    pointer-events:none}
+  .landing-wrapper .release-strip-inner{position:relative;z-index:1;padding:clamp(24px,4vw,40px)}
+  .landing-wrapper .release-strip-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .landing-wrapper .release-strip-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:700;text-transform:uppercase;letter-spacing:-1px;line-height:1}
+  .landing-wrapper .release-strip-sub{font-size:12px;color:rgba(255,255,255,0.72);text-transform:uppercase;letter-spacing:3px}
+  .landing-wrapper .release-strip-viewport{overflow:hidden;position:relative}
+  .landing-wrapper .release-strip-track{display:flex;gap:14px;width:max-content;animation:releaseStripScroll 38s linear infinite}
+  .landing-wrapper .release-strip-viewport:hover .release-strip-track{animation-play-state:paused}
+  .landing-wrapper .release-card-mini{min-width:190px;max-width:190px;height:300px;padding:16px;border-radius:22px;border:1px solid rgba(255,255,255,0.12);background:linear-gradient(180deg,rgba(255,255,255,0.09),rgba(255,255,255,0.04));position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  .landing-wrapper .release-card-mini::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(255,255,255,0.14),transparent 34%);pointer-events:none}
+  .landing-wrapper .release-card-mini-video{position:absolute;inset:0;z-index:0}
+  .landing-wrapper .release-card-mini-video video{width:100%;height:100%;object-fit:cover;object-position:center center;filter:brightness(0.5) contrast(1.04);transform:translateZ(0)}
+  .landing-wrapper .release-card-mini-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,0.12) 0%,rgba(0,0,0,0.78) 100%)}
+  .landing-wrapper .release-card-mini-content{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;min-height:100%}
+  .landing-wrapper .release-card-mini-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.5px;line-height:0.95;text-transform:uppercase;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,0.55)}
+  .landing-wrapper .release-card-mini-title span{display:block}
+  .landing-wrapper .release-card-mini-meta,.landing-wrapper .release-card-mini-label,.landing-wrapper .release-card-mini-tag,.landing-wrapper .release-card-mini-dot{display:none}
+  @keyframes releaseStripScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
 
   /* ─── Contact ─── */
@@ -355,6 +456,9 @@ const LANDING_CSS = `
     .landing-wrapper .featured-info-top{flex-direction:column}
     .landing-wrapper .sheroz-pfp{width:100%;height:240px}
     .landing-wrapper .hero-glass-grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+    .landing-wrapper .new-release-layout{grid-template-columns:1fr;gap:18px}
+    .landing-wrapper .new-release-copy,.landing-wrapper .new-release-showcase{min-height:0}
+    .landing-wrapper .new-release-showcase{grid-template-rows:repeat(2,minmax(220px,1fr))}
   }
   @media(max-width:768px){
     :root{--page-pad:20px;--section-y:clamp(56px,14vw,88px);--nav-h:60px}
@@ -377,6 +481,14 @@ const LANDING_CSS = `
     .landing-wrapper .btn-white,.landing-wrapper .btn-glass{width:100%;padding:15px 24px;text-align:center}
     .landing-wrapper .section-desc{margin-bottom:36px;font-size:14px;max-width:100%}
     .landing-wrapper .section-title{max-width:100%;letter-spacing:-0.5px}
+    .landing-wrapper .new-release-copy{padding:24px 20px}
+    .landing-wrapper .new-release-title{font-size:clamp(40px,12vw,58px);letter-spacing:-2px}
+    .landing-wrapper .new-release-details{grid-template-columns:1fr;gap:10px}
+    .landing-wrapper .new-release-card-body{padding:16px}
+    .landing-wrapper .new-release-card{max-height:460px;aspect-ratio:3/4}
+    .landing-wrapper .new-release-song{font-size:clamp(28px,8vw,40px)}
+    .landing-wrapper .release-card-mini{min-width:168px;max-width:168px;height:268px;padding:14px}
+    .landing-wrapper .release-card-mini-title{font-size:17px}
     .landing-wrapper .services-grid{grid-template-columns:1fr}
     .landing-wrapper .service-card{padding:28px 22px}
     .landing-wrapper .about-stats-grid{grid-template-columns:1fr 1fr}
@@ -415,7 +527,7 @@ const LANDING_CSS = `
     .landing-wrapper .login-overlay{padding:max(16px,env(safe-area-inset-left))}
     .landing-wrapper .login-card{padding:32px 24px;max-width:calc(100vw - 32px)}
     .splash-title{letter-spacing:4px;font-size:clamp(10px,2.5vw,14px);padding:0 12px;text-align:center;line-height:1.5}
-    .splash-ascii-wrap pre{font-size:clamp(7px,2.2vw,11px)}
+    .splash-logo{width:min(120px,46vw)}
   }
   @media(max-width:480px){
     :root{--page-pad:16px;--section-y:clamp(48px,12vw,72px)}
@@ -458,7 +570,7 @@ const LANDING_HTML = `
 <nav id="mainNav">
   <div class="nav-inner">
     <a href="#" class="nav-logo">
-      <img src="/media/br-logo-star.png" alt="BR">
+      <img src="/br-logo-star.png" alt="BR">
       <span>Breaking Records</span>
     </a>
     <div class="nav-links">
@@ -500,13 +612,13 @@ const LANDING_HTML = `
     <div class="hero-glass-cell"></div>
   </div>
   <div class="hero-content">
-    <img src="/media/br-logo-star.png" alt="BR" class="hero-logo-mark">
+    <img src="/br-logo-star.png" alt="BR" class="hero-logo-mark">
     <h1 class="hero-title">
       <span class="hero-title-line">Breaking</span>
       <span class="hero-title-line hero-title-outline">Records</span>
     </h1>
-    <div class="hero-ai-tag"><span class="ai-dot"></span> AI-Powered Label</div>
-    <p class="hero-sub">Breaking records through multinational, boundary-defying artists who bridge cultures and redefine the sound of a generation.</p>
+    <div class="hero-ai-tag"><span class="ai-dot"></span> Independent Record Label</div>
+    <p class="hero-sub">An independent label built around culture-crossing artists who deliver honest music and lasting careers.</p>
     <div class="hero-cta-row">
       <button class="btn-white" onclick="document.getElementById('artist').scrollIntoView({behavior:'smooth'})">Meet the Roster</button>
       <button class="btn-glass" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Learn More</button>
@@ -514,9 +626,55 @@ const LANDING_HTML = `
   </div>
 </section>
 
+<!-- New Release Spotlight -->
+<section class="section new-release-section section-glow" id="new-release">
+  <div class="container">
+    <div class="new-release-kicker reveal">
+      <div class="new-release-heading-line">
+        <div class="new-release-heading">New Released Songs</div>
+      </div>
+      <div class="new-release-sub">Sheroz &middot; Out Now</div>
+    </div>
+    <div class="new-release-layout">
+      <article class="new-release-card new-release-card--primary reveal rd1">
+        <div class="release-video-layer">
+          ${renderReleaseVideo(RELEASE_REELS.haseen, '', RELEASE_POSTERS.haseen)}
+        </div>
+        <div class="new-release-card-body">
+          <div class="new-release-card-top">
+            <div class="new-release-index">01</div>
+            <div class="new-release-badge"><span class="new-release-badge-dot"></span>Out Now</div>
+          </div>
+          <div class="new-release-card-caption">
+            <div class="new-release-label">Latest Release</div>
+            <div class="new-release-song">HASEEN</div>
+            <div class="new-release-card-meta">Sheroz <span>&middot;</span> 2026</div>
+          </div>
+        </div>
+      </article>
+      <article class="new-release-card new-release-card--secondary reveal rd2">
+        <div class="release-video-layer">
+          ${renderReleaseVideo(RELEASE_REELS.fourAm, '', RELEASE_POSTERS.fourAm)}
+        </div>
+        <div class="new-release-card-body">
+          <div class="new-release-card-top">
+            <div class="new-release-index">02</div>
+            <div class="new-release-badge"><span class="new-release-badge-dot"></span>Out Now</div>
+          </div>
+          <div class="new-release-card-caption">
+            <div class="new-release-label">New Release</div>
+            <div class="new-release-song">4 AM</div>
+            <div class="new-release-card-meta">Sheroz <span>&middot;</span> 2026</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- Video Moment: GT Road -->
 <section class="video-moment">
-  <video autoplay muted loop playsinline webkit-playsinline preload="auto"><source src="https://res.cloudinary.com/draxyhehv/video/upload/q_auto:good,w_1920,h_1080,c_fill/REEL_2_-_upscaled_1_1_eruar5.mp4" type="video/mp4"></video>
+  <video muted loop playsinline webkit-playsinline preload="none" poster="${RELEASE_POSTERS.gtRoad}"><source data-src="${cv('REEL_2_-_upscaled_1_1_eruar5.mp4', 1280)}" type="video/mp4"></video>
   <div class="video-moment-overlay"></div>
   <div class="video-moment-caption">
     <div class="video-moment-caption-glass">
@@ -534,14 +692,14 @@ const LANDING_HTML = `
     <div class="about-grid">
       <div>
         <div class="section-label reveal">About Us</div>
-        <h2 class="section-title reveal" style="margin-bottom:24px">Artist-First.<br>AI-Powered.</h2>
-        <p class="about-text reveal">Breaking Records is an AI-native independent record label. We use artificial intelligence to automate distribution, royalty tracking, analytics, and marketing &mdash; so our team can focus entirely on what matters: the artist and the music.</p>
-        <p class="about-text reveal">We will never use AI to create music. The creative process stays human. Always.</p>
+        <h2 class="section-title reveal" style="margin-bottom:24px">Artist-First.<br>Always.</h2>
+        <p class="about-text reveal">Breaking Records is an independent record label built to discover, develop, and release artists with a clear point of view. From A&amp;R and creative direction to release strategy and global distribution, we stay close to the music and the people who make it.</p>
+        <p class="about-text reveal">We work with artists who move between cultures and markets &mdash; helping them grow with strong records, thoughtful campaigns, and long-term career support. The creative process stays human. The business stays professional.</p>
         <div class="about-values reveal">
-          <div class="about-value">AI automates the backend, not the art</div>
-          <div class="about-value">Authenticity over algorithms</div>
-          <div class="about-value">Global reach with cultural roots</div>
-          <div class="about-value">Transparent, real-time royalties</div>
+          <div class="about-value">Artist development before trends</div>
+          <div class="about-value">Authentic storytelling and culture</div>
+          <div class="about-value">Global reach with local roots</div>
+          <div class="about-value">Clear releases, royalties, and support</div>
         </div>
       </div>
       <div class="about-stats-grid reveal">
@@ -559,27 +717,27 @@ const LANDING_HTML = `
   <div class="container">
     <div class="section-label reveal">What We Do</div>
     <h2 class="section-title reveal">Services</h2>
-    <p class="section-desc reveal">End-to-end support for artists &mdash; powered by AI infrastructure.</p>
+    <p class="section-desc reveal">End-to-end support for artists &mdash; from the studio floor to a worldwide release.</p>
     <div class="services-grid">
       <div class="service-card glass reveal">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="m2 14 6-6 6 6"/><path d="m14 12 4-4 4 4"/></svg></div>
         <div class="service-title">Artist Development</div>
-        <p class="service-desc">Sound, image, and performance refinement. We help you find your voice and amplify it.</p>
+        <p class="service-desc">Sound, image, and performance refinement. We help artists find their voice and build a durable identity.</p>
       </div>
       <div class="service-card glass reveal rd1">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/><path d="M16 2h-4"/><path d="M12 2v6"/></svg></div>
         <div class="service-title">Music Production</div>
-        <p class="service-desc">Producer-led creative sessions. From studio to final master &mdash; all human, all real.</p>
+        <p class="service-desc">Producer-led sessions from first draft to final master &mdash; focused, collaborative, and release-ready.</p>
       </div>
       <div class="service-card glass reveal rd2">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-        <div class="service-title">AI Distribution</div>
-        <p class="service-desc">Automated global distribution. Your music on every platform, optimized by machine intelligence.</p>
+        <div class="service-title">Global Distribution</div>
+        <p class="service-desc">Get music onto major platforms worldwide with clean metadata, timing, and rollout support.</p>
       </div>
       <div class="service-card glass reveal rd3">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
-        <div class="service-title">Smart Marketing</div>
-        <p class="service-desc">AI-optimized campaigns, playlist pitching, and audience targeting. Human creativity, machine precision.</p>
+        <div class="service-title">Marketing &amp; Reach</div>
+        <p class="service-desc">Campaign planning, playlist pitching, content strategy, and audience growth built around the release.</p>
       </div>
     </div>
   </div>
@@ -590,16 +748,16 @@ const LANDING_HTML = `
   <div class="container">
     <div style="text-align:center;margin-bottom:48px">
       <div class="section-label reveal">How It Works</div>
-      <h2 class="section-title reveal" style="margin-bottom:16px">Connects To All Your Data Sources</h2>
-      <p class="section-desc reveal" style="max-width:560px;margin-left:auto;margin-right:auto">Drop a master file. Our AI handles the rest &mdash; distribution, registration, royalty splits, and social promotion. Automatically.</p>
+      <h2 class="section-title reveal" style="margin-bottom:16px">From Master to Every Platform</h2>
+      <p class="section-desc reveal" style="max-width:560px;margin-left:auto;margin-right:auto">We coordinate distribution, rights registration, royalty tracking, and release promotion so each project is launched cleanly and professionally.</p>
     </div>
 
     <div class="ds-layout reveal">
-      <!-- Far Left: BR Agent -->
+      <!-- Far Left: Label Ops -->
       <div class="ds-agent">
-        <div class="ds-agent-icon"><img src="/media/br-logo-star.png" alt="BR"></div>
-        <div class="ds-agent-label">BR Agent</div>
-        <div class="ds-agent-sublabel">Active</div>
+        <div class="ds-agent-icon"><img src="/br-logo-star.png" alt="BR"></div>
+        <div class="ds-agent-label">Breaking Records</div>
+        <div class="ds-agent-sublabel">Label Ops</div>
       </div>
 
       <!-- Center: Connection lines + Data Sources + Connection lines -->
@@ -671,7 +829,7 @@ const LANDING_HTML = `
           <div class="release-status-header">
             <div class="release-status-art">&#9835;</div>
             <div>
-              <div class="release-status-title">Sada Dil</div>
+              <div class="release-status-title">HASEEN</div>
               <div class="release-status-artist">Sheroz &middot; Single &middot; 2026</div>
             </div>
           </div>
@@ -692,7 +850,7 @@ const LANDING_HTML = `
 
 <!-- Video Moment: No Mercy -->
 <section class="video-moment">
-  <video autoplay muted loop playsinline webkit-playsinline preload="auto"><source src="https://res.cloudinary.com/draxyhehv/video/upload/q_auto:good,w_1920,h_1080,c_fill/no_mercy_reel_1_1_il5non.mp4" type="video/mp4"></video>
+  <video muted loop playsinline webkit-playsinline preload="none" poster="${RELEASE_POSTERS.noMercy}"><source data-src="${cv('no_mercy_reel_1_1_il5non.mp4', 1280)}" type="video/mp4"></video>
   <div class="video-moment-overlay"></div>
   <div class="video-moment-caption">
     <div class="video-moment-caption-glass">
@@ -718,7 +876,6 @@ const LANDING_HTML = `
     <div class="featured-layout">
       <div class="featured-info-card glass-strong reveal">
         <div class="featured-info-top">
-          <img src="/media/sheroz-pfp.jpg" alt="Sheroz" class="sheroz-pfp">
           <div class="featured-info-text">
             <div class="f-badge">Now Streaming</div>
             <div class="f-name">Sheroz</div>
@@ -735,14 +892,135 @@ const LANDING_HTML = `
         </div>
       </div>
       <div class="featured-releases reveal rd1">
-        <div class="release-row"><div class="r-num">01</div><div class="r-info"><div class="r-name">Sada Dil</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
-        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">No Mercy</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">03</div><div class="r-info"><div class="r-name">GT Road</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">04</div><div class="r-info"><div class="r-name">Dastaan</div><div class="r-meta">Single &middot; Featured in Grazia</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">05</div><div class="r-info"><div class="r-name">Gangsta Luv</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
-        <div class="release-row"><div class="r-num">06</div><div class="r-info"><div class="r-name">Broken Promises</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
-        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Confess</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">01</div><div class="r-info"><div class="r-name">HASEEN</div><div class="r-meta">Latest Release</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">4 AM</div><div class="r-meta">New Release</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">03</div><div class="r-info"><div class="r-name">Sada Dil</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">04</div><div class="r-info"><div class="r-name">No Mercy</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">05</div><div class="r-info"><div class="r-name">GT Road</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">06</div><div class="r-info"><div class="r-name">Dastaan</div><div class="r-meta">Single &middot; Featured in Grazia</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Gangsta Luv</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">08</div><div class="r-info"><div class="r-name">Broken Promises</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">09</div><div class="r-info"><div class="r-name">Confess</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
         <a href="https://open.spotify.com/artist/3GVjGMgX0SKJG6A3GwrDnD" target="_blank" class="release-view-all">View All Releases &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Release Strip -->
+<section class="release-strip-section section-glow" id="release-strip">
+  <div class="container">
+    <div class="release-strip-shell reveal rd1">
+      <div class="release-strip-inner">
+        <div class="release-strip-header">
+          <div>
+            <div class="section-label">Latest Cuts</div>
+            <div class="release-strip-title">Moving Releases</div>
+          </div>
+          <div class="release-strip-sub">Scrolling release cards</div>
+        </div>
+        <div class="release-strip-viewport">
+          <div class="release-strip-track">
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.haseen, '', RELEASE_POSTERS.haseen)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">HASEEN</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.fourAm, '', RELEASE_POSTERS.fourAm)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">4 AM</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.gtRoad, '', RELEASE_POSTERS.gtRoad)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">GT Road</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.brokenPromises, '', RELEASE_POSTERS.brokenPromises)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">Broken Promises</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.mission, '', RELEASE_POSTERS.mission)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">Mission</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.sadaDil, '', RELEASE_POSTERS.sadaDil)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">Sada Dil</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.noMercy, '', RELEASE_POSTERS.noMercy)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">No Mercy</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.haseen, '', RELEASE_POSTERS.haseen)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">HASEEN</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.fourAm, '', RELEASE_POSTERS.fourAm)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">4 AM</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.gtRoad, '', RELEASE_POSTERS.gtRoad)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">GT Road</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.brokenPromises, '', RELEASE_POSTERS.brokenPromises)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">Broken Promises</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.mission, '', RELEASE_POSTERS.mission)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">Mission</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.sadaDil, '', RELEASE_POSTERS.sadaDil)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">Sada Dil</div>
+              </div>
+            </div>
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.noMercy, '', RELEASE_POSTERS.noMercy)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">No Mercy</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -786,7 +1064,7 @@ const LANDING_HTML = `
   </div>
   <div class="footer-inner">
     <div class="footer-brand">Breaking<br>Records</div>
-    <div class="footer-tagline">AI-Powered Record Label</div>
+    <div class="footer-tagline">Independent Record Label</div>
     <div class="footer-socials">
       <a href="https://www.instagram.com/sherozofficial/" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
       <a href="https://open.spotify.com/artist/3GVjGMgX0SKJG6A3GwrDnD" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5-2 4-2 4 2 4 2"/><path d="M7 12s2-3 5-3 5 3 5 3"/></svg></a>
@@ -827,12 +1105,23 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
     }
   }
 
+  const hydrateVideoSource = (video: HTMLVideoElement) => {
+    if (video.dataset.hydrated === '1') return
+    const source = video.querySelector('source') as HTMLSourceElement | null
+    const dataSrc = video.dataset.src || source?.getAttribute('data-src') || ''
+    if (!dataSrc) return
+    if (source) source.src = dataSrc
+    else video.src = dataSrc
+    video.dataset.hydrated = '1'
+    video.load()
+  }
+
   const primeVideo = (video: HTMLVideoElement, priority = false) => {
     video.muted = true
     video.defaultMuted = true
     video.loop = true
     video.playsInline = true
-    video.preload = priority ? 'auto' : 'metadata'
+    video.preload = priority ? 'auto' : 'none'
     video.setAttribute('autoplay', '')
     video.setAttribute('muted', '')
     video.setAttribute('loop', '')
@@ -840,63 +1129,58 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
     video.setAttribute('webkit-playsinline', '')
     video.setAttribute('disableremoteplayback', '')
     ;(video as HTMLVideoElement & { disablePictureInPicture?: boolean }).disablePictureInPicture = true
-    if (priority && video.readyState === 0) video.load()
+    hydrateVideoSource(video)
     ensurePlaying(video)
-  }
-
-  const wirePlayback = (video: HTMLVideoElement) => {
-    const onPlay = () => ensurePlaying(video)
-    const onStall = () => window.setTimeout(() => ensurePlaying(video), 200)
-    ;['canplay', 'playing'].forEach(eventName => video.addEventListener(eventName, onPlay, { passive: true }))
-    ;['stalled', 'waiting'].forEach(eventName => video.addEventListener(eventName, onStall, { passive: true }))
-    cleanups.push(() => {
-      ;['canplay', 'playing'].forEach(eventName => video.removeEventListener(eventName, onPlay))
-      ;['stalled', 'waiting'].forEach(eventName => video.removeEventListener(eventName, onStall))
-    })
   }
 
   const heroBg = container.querySelector('#heroVideoBg') as HTMLElement | null
   const heroVideo = heroBg?.querySelector('video') as HTMLVideoElement | null
   if (heroVideo && heroBg) {
     primeVideo(heroVideo, true)
-    wirePlayback(heroVideo)
     const markReady = () => heroBg.classList.add('is-ready')
     if (heroVideo.readyState >= 2) markReady()
     else heroVideo.addEventListener('canplay', markReady, { once: true })
   }
 
-  const deferredVideos = Array.from(container.querySelectorAll('video')).filter(
+  // Only play videos while visible — keeps the page light and smooth
+  const managedVideos = Array.from(container.querySelectorAll('video')).filter(
     v => !v.closest('.hero-video-bg'),
   ) as HTMLVideoElement[]
 
-  deferredVideos.forEach(video => {
-    primeVideo(video, false)
-    wirePlayback(video)
+  managedVideos.forEach(video => {
+    video.muted = true
+    video.defaultMuted = true
+    video.loop = true
+    video.playsInline = true
+    video.preload = 'none'
+    video.setAttribute('muted', '')
+    video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', '')
   })
 
-  const lazyObs = new IntersectionObserver(
+  const playbackObs = new IntersectionObserver(
     entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return
         const video = entry.target as HTMLVideoElement
-        if (video.dataset.lazyPrimed === '1') return
-        video.dataset.lazyPrimed = '1'
-        video.preload = 'auto'
-        if (video.readyState === 0) video.load()
-        ensurePlaying(video)
-        lazyObs.unobserve(video)
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+          hydrateVideoSource(video)
+          ensurePlaying(video)
+        } else {
+          if (!video.paused) video.pause()
+        }
       })
     },
-    { rootMargin: '280px 0px', threshold: 0.01 },
+    { rootMargin: '80px 0px', threshold: [0, 0.2, 0.5] },
   )
-  deferredVideos.forEach(video => lazyObs.observe(video))
-  cleanups.push(() => lazyObs.disconnect())
+  managedVideos.forEach(video => playbackObs.observe(video))
+  cleanups.push(() => playbackObs.disconnect())
 
   const handleVisibilityChange = () => {
-    if (!document.hidden && heroVideo) {
-      primeVideo(heroVideo, true)
-      ensurePlaying(heroVideo)
+    if (document.hidden) {
+      managedVideos.forEach(v => { if (!v.paused) v.pause() })
+      return
     }
+    if (heroVideo) ensurePlaying(heroVideo)
   }
   const onPageShow = () => {
     if (heroVideo) primeVideo(heroVideo, true)
@@ -931,7 +1215,7 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
   // Nav scroll
   const navEl = container.querySelector('#mainNav') as HTMLElement
   const handleScroll = () => navEl?.classList.toggle('nav-scrolled', window.scrollY > 50)
-  window.addEventListener('scroll', handleScroll)
+  window.addEventListener('scroll', handleScroll, { passive: true })
   cleanups.push(() => window.removeEventListener('scroll', handleScroll))
 
   // Per-section scroll color transition
@@ -942,7 +1226,7 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
       }
     })
   }, { threshold: 0.3, rootMargin: '0px 0px -10% 0px' })
-  container.querySelectorAll('.hero, .video-moment, .data-sources-section, .about-section, .services-section, .featured-section, .contact-section').forEach(section => colorObs.observe(section))
+  container.querySelectorAll('.hero, .video-moment, .new-release-section, .data-sources-section, .about-section, .services-section, .featured-section, .contact-section').forEach(section => colorObs.observe(section))
   cleanups.push(() => colorObs.disconnect())
 
   // Contact form
@@ -1057,343 +1341,12 @@ function runPipeline(container: HTMLElement) {
   animate()
 }
 
-// ─── ASCII Grid Record Animation (Aletheia-style) ───
-// Single continuous frame counter — no pauses between phases.
-// Phases: draw-in → spin → platinum morph → shatter
-
-const COLS = 44
-const ROWS = 22
-
-// Frame budgets (continuous, no gaps) — 45ms per frame (~22fps), slower & gradual
-const DRAW_END    = 55   // frames 0-54: rings draw in slowly
-const SPIN_END    = 95   // frames 55-94: spinning vinyl
-const PLAT_END    = 140  // frames 95-139: morph to platinum
-const SHATTER_END = 175  // frames 140-174: shatter apart
-const LOGO_START  = 175  // frames 175+: star logo fades in
-const LOGO_HOLD   = 220  // frames 195-219: logo holds
-const TOTAL = LOGO_HOLD
-
-// Colors — platinum/silver palette (no gold)
-const K = {
-  vinyl: '#1a1a1a',
-  vinylLight: '#333',
-  groove: '#888',
-  grooveDark: '#666',
-  label: '#444',
-  center: '#111',
-  platinum: '#b0b0b0',
-  platBright: '#d0d0d0',
-  platShine: '#e8e8e8',
-  platHighlight: '#f0f0f0',
-  platMid: '#999',
-  crack: '#c8c8c8',
-  empty: 'transparent',
-}
-
-type Cell = { char: string; color: string }
-const EMPTY: Cell = { char: ' ', color: K.empty }
-
-const GROOVE = ['~', '-', '=', ':', '.', ',', ';']
-const VINYL  = ['@', '#', '%', '&', '*', 'O', 'o', '+']
-const PLAT   = ['$', '#', '@', '*', '%', '&', 'O', '+']
-const BREAK  = ['/', '\\', '|', '*', '+', 'x', '\'', '`', '^', '.']
-
-function pick(arr: string[], y: number, x: number, f: number): string {
-  return arr[((y * 17 + x * 7 + f * 3) & 0x7fffffff) % arr.length]
-}
-
-function d(x: number, y: number): number {
-  const dx = (x - COLS / 2) * 0.48, dy = y - ROWS / 2
-  return Math.sqrt(dx * dx + dy * dy)
-}
-function a(x: number, y: number): number {
-  return Math.atan2(y - ROWS / 2, (x - COLS / 2) * 0.48)
-}
-
-// Procedural 5-pointed star — computed per-cell
-function isInsideStar(px: number, py: number, cx: number, cy: number, outerR: number, innerR: number): boolean {
-  const dx = (px - cx) * 0.48 // aspect ratio correction
-  const dy = py - cy
-  const angle = Math.atan2(dy, dx)
-  const dist = Math.sqrt(dx * dx + dy * dy)
-
-  // 5-pointed star: alternating outer/inner vertices
-  const sliceAngle = Math.PI / 5
-  // Rotate so top point is up (-PI/2)
-  const a = ((angle + Math.PI / 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
-  const slice = Math.floor(a / sliceAngle)
-  const sliceLocal = a - slice * sliceAngle
-
-  // Interpolate between outer and inner radius
-  const r = slice % 2 === 0
-    ? outerR - (outerR - innerR) * (sliceLocal / sliceAngle)
-    : innerR + (outerR - innerR) * (sliceLocal / sliceAngle)
-
-  return dist <= r
-}
-
-function renderCell(x: number, y: number, frame: number): Cell {
-  const dd = d(x, y)
-  const aa = a(x, y)
-
-  // Hard clip — nothing renders beyond max radius (except during star phase)
-  if (frame < LOGO_START && dd > 9.8) return EMPTY
-
-  // ── Phase 5: Star Logo (LOGO_START → TOTAL) ──
-  if (frame >= LOGO_START) {
-    const logoT = Math.min(1, (frame - LOGO_START) / 12)
-
-    const cx = COLS / 2, cy = ROWS / 2
-    if (!isInsideStar(x, y, cx, cy, 9, 3.6)) return EMPTY
-
-    // Radial wipe-in
-    const cellDist = Math.sqrt(Math.pow((x - cx) * 0.48, 2) + Math.pow(y - cy, 2))
-    if (cellDist > logoT * 11) return EMPTY
-
-    // Edge detection — lighter at edges for definition
-    const isEdge = !isInsideStar(x + 1, y, cx, cy, 8.5, 3.3) ||
-                   !isInsideStar(x - 1, y, cx, cy, 8.5, 3.3) ||
-                   !isInsideStar(x, y + 1, cx, cy, 8.5, 3.3) ||
-                   !isInsideStar(x, y - 1, cx, cy, 8.5, 3.3)
-
-    if (isEdge) return { char: '#', color: '#222' }
-
-    const shimmer = Math.sin(frame * 0.25 + x * 0.4 + y * 0.6) > 0.4
-    return { char: shimmer ? '@' : '#', color: '#111' }
-  }
-
-  // ── Phase 1: Draw in — full disc fills from center outward ──
-  if (frame < DRAW_END) {
-    const t = frame / DRAW_END // 0→1
-    const maxR = 9.5
-
-    // Linear fill — simple and visible from frame 1
-    const drawnRadius = 1 + t * (maxR - 1) // starts at radius 1, grows to maxR
-    if (dd > drawnRadius) return EMPTY
-
-    if (dd < 1.2) return { char: 'o', color: K.center }
-    if (dd < 3.5) {
-      if (dd < 1.8) return { char: '@', color: K.center }
-      return { char: pick(['*', '+', '.'], y, x, 0), color: K.vinylLight }
-    }
-    if (dd < 4.2) return { char: 'O', color: K.vinyl }
-
-    const ring = Math.floor((dd - 4.2) * 2)
-    const w = Math.sin(aa * 3 + dd * 0.5 + frame * 0.04)
-    if (ring % 3 === 0) return { char: w > 0.3 ? '=' : w > -0.3 ? '-' : '~', color: K.groove }
-    if (ring % 3 === 1) return { char: pick(VINYL, y, x, frame), color: dd > 7.5 ? K.grooveDark : K.vinylLight }
-    return { char: pick(GROOVE, y, x, frame), color: K.groove }
-  }
-
-  // ── Phase 2: Spin (DRAW_END → SPIN_END) ──
-  if (frame < SPIN_END) {
-    const t = (frame - DRAW_END) / (SPIN_END - DRAW_END)
-    const spin = t * 4 + t * t * 3 // accelerating rotation
-
-    if (dd > 9.8) return EMPTY
-    if (dd < 1.2) return { char: 'o', color: K.center }
-
-    if (dd < 3.5) {
-      if (dd < 1.8) return { char: '@', color: K.center }
-      const label = 'BREAKING RECORDS '
-      const ra = ((aa + spin) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
-      const idx = Math.floor(ra / (Math.PI * 2) * label.length)
-      if (dd > 2.2 && dd < 3.2) return { char: label[idx % label.length], color: K.label }
-      return { char: '*', color: K.vinylLight }
-    }
-    if (dd < 4.2) return { char: 'O', color: K.vinyl }
-
-    const ra = aa + spin
-    const ring = Math.floor((dd - 4.2) * 2)
-    const w = Math.sin(ra * 4 + dd * 0.8 + frame * 0.06)
-    const shimmer = Math.sin(frame * 0.35 + dd * 2 + aa * 3) > 0.65
-
-    if (ring % 3 === 0) {
-      const ch = w > 0.4 ? '=' : w > 0 ? '-' : w > -0.4 ? '~' : ':'
-      return { char: shimmer ? pick(GROOVE, y, x, frame) : ch, color: K.groove }
-    }
-    if (ring % 3 === 1) return { char: pick(VINYL, y, x, frame), color: shimmer ? K.vinyl : K.vinylLight }
-    return { char: shimmer ? '*' : pick(GROOVE, y, x, frame), color: K.grooveDark }
-  }
-
-  // ── Phase 3: Platinum morph (SPIN_END → PLAT_END) ──
-  if (frame < PLAT_END) {
-    const t = (frame - SPIN_END) / (PLAT_END - SPIN_END) // 0→1
-    const eased = 1 - Math.pow(1 - t, 3) // easeOutCubic
-    const spin = 7 + t * 2
-    const morphWave = eased * 11 // radial wave
-
-    if (dd > 9.8) return EMPTY
-    if (dd < 1.2) return { char: 'o', color: dd < morphWave ? K.platHighlight : K.center }
-
-    const morphed = dd < morphWave
-
-    if (dd < 3.5) {
-      if (dd < 1.8) return { char: '@', color: morphed ? K.platBright : K.center }
-      const lbl = 'BREAKING RECORDS '
-      const ra = ((aa + spin) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
-      const idx = Math.floor(ra / (Math.PI * 2) * lbl.length)
-      if (dd > 2.2 && dd < 3.2) return { char: lbl[idx % lbl.length], color: morphed ? K.platMid : K.label }
-      return { char: morphed ? '#' : '*', color: morphed ? K.platinum : K.vinylLight }
-    }
-
-    if (dd < 4.2) return { char: 'O', color: morphed ? K.platBright : K.vinyl }
-
-    const ra = aa + spin
-    const ring = Math.floor((dd - 4.2) * 2)
-    const w = Math.sin(ra * 4 + dd * 0.8 + frame * 0.04)
-    const sparkle = Math.sin(frame * 0.5 + dd * 3 + aa * 5) > 0.7
-
-    if (!morphed) {
-      if (ring % 3 === 0) return { char: w > 0 ? '=' : '-', color: K.groove }
-      return { char: pick(VINYL, y, x, frame), color: K.vinylLight }
-    }
-
-    // Platinum surface with shimmer
-    if (sparkle) return { char: pick(['*', '+', '#'], y, x, frame), color: K.platHighlight }
-    if (ring % 3 === 0) return { char: w > 0.3 ? '=' : w > -0.3 ? '-' : '~', color: K.platBright }
-    if (ring % 3 === 1) return { char: pick(PLAT, y, x, frame), color: K.platinum }
-    return { char: pick(GROOVE, y, x, frame), color: K.platBright }
-  }
-
-  // ── Phase 4: Shatter (PLAT_END → SHATTER_END) ──
-  const t = (frame - PLAT_END) / (SHATTER_END - PLAT_END) // 0→1
-
-  // Last 20% — fully empty, clean slate for star
-  if (t > 0.8) return EMPTY
-
-  // Global dissolve — everything fades
-  if (t > 0.3) {
-    const dissolve = (t - 0.3) / 0.5 // 0→1 over the middle portion
-    const hash = ((x * 31 + y * 17 + frame * 7) & 0xff) / 255
-    if (hash < dissolve * dissolve * 1.5) return EMPTY
-  }
-
-  // Platinum crack lines
-  const numCracks = 8
-  let onCrack = false
-  for (let i = 0; i < numCracks; i++) {
-    const ca = (i / numCracks) * Math.PI * 2 + 0.3
-    const diff = Math.abs(((aa - ca + Math.PI * 3) % (Math.PI * 2)) - Math.PI)
-    if (diff < 0.06 + t * 0.18 && dd < 9.5 && dd > 1.5) onCrack = true
-  }
-  if (onCrack && t > 0.05 && t < 0.5) {
-    return { char: pick(BREAK, y, x, frame), color: K.platHighlight }
-  }
-
-  // Pieces drift apart
-  const sector = Math.floor(((aa + Math.PI) / (Math.PI * 2)) * numCracks)
-  const drift = t * t * 10
-  const fx = Math.cos(aa + (sector % 2 === 0 ? 0.2 : -0.2)) * drift
-  const fy = Math.sin(aa + (sector % 2 === 0 ? 0.2 : -0.2)) * drift * 0.5
-  const srcX = x - fx / 0.48
-  const srcY = y - fy
-  const srcD = d(Math.round(srcX), Math.round(srcY))
-
-  if (srcD > 9.8 || srcD < 1) return EMPTY
-  if (dd > 9.8 + drift * 2) return EMPTY
-
-  if (t > 0.5) {
-    return { char: pick(['.', ',', '\'', '`'], y, x, frame), color: K.platMid }
-  }
-  return { char: pick(PLAT, y, x, frame), color: K.platinum }
-}
-
-// ─── ASCII Grid Component — direct DOM, zero React reconciliation ───
-function AsciiRecordGrid({ onDone }: { onDone: () => void }) {
-  const onDoneRef = useRef(onDone)
-  onDoneRef.current = onDone
-  const animRef = useRef<{ done: boolean; rafId: number }>({ done: false, rafId: 0 })
-
-  // Callback ref — runs every time the <pre> mounts, guaranteed fresh DOM
-  const preCallback = useCallback((pre: HTMLPreElement | null) => {
-    // Cleanup previous animation
-    if (animRef.current.rafId) cancelAnimationFrame(animRef.current.rafId)
-    animRef.current.done = true
-
-    if (!pre) return
-
-    // Clear any leftover children from HMR
-    pre.innerHTML = ''
-
-    animRef.current.done = false
-    let startTime = 0
-    const MS_PER_FRAME = 45
-
-    const rowEls: HTMLDivElement[] = []
-    for (let y = 0; y < ROWS; y++) {
-      const div = document.createElement('div')
-      div.style.whiteSpace = 'pre'
-      pre.appendChild(div)
-      rowEls.push(div)
-    }
-
-    function renderFrame(f: number) {
-      for (let y = 0; y < ROWS; y++) {
-        let html = ''
-        let hasContent = false
-        for (let x = 0; x < COLS; x++) {
-          const cell = renderCell(x, y, f)
-          if (cell.color === K.empty) {
-            html += ' '
-          } else {
-            hasContent = true
-            const bold = cell.char === '@' || cell.char === '#' || cell.char === '*' || cell.char === 'O'
-            html += bold
-              ? `<b style="color:${cell.color}">${cell.char}</b>`
-              : `<span style="color:${cell.color}">${cell.char}</span>`
-          }
-        }
-        rowEls[y].innerHTML = hasContent ? html : ' '.repeat(COLS)
-      }
-    }
-
-    // Render frame 0 immediately
-    renderFrame(0)
-
-    function loop(now: number) {
-      if (animRef.current.done) return
-      if (!startTime) startTime = now
-
-      const frame = Math.floor((now - startTime) / MS_PER_FRAME) + 1
-
-      if (frame > TOTAL) {
-        if (!animRef.current.done) {
-          animRef.current.done = true
-          onDoneRef.current()
-        }
-        return
-      }
-
-      renderFrame(frame)
-      animRef.current.rafId = requestAnimationFrame(loop)
-    }
-
-    animRef.current.rafId = requestAnimationFrame(loop)
-  }, [])
-
-  return (
-    <pre
-      ref={preCallback}
-      style={{
-        fontFamily: "'JetBrains Mono', 'Courier New', monospace",
-        fontSize: 'clamp(8px, 1.1vw, 12px)',
-        lineHeight: 1.25,
-        letterSpacing: '0.05em',
-        margin: 0,
-        padding: 0,
-      }}
-    />
-  )
-}
-
 export default function Landing() {
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const cleanupRef = useRef<(() => void) | null>(null)
   const [splashDone, setSplashDone] = useState(false)
   const [splashExiting, setSplashExiting] = useState(false)
-  const [titleClass, setTitleClass] = useState('')
 
   useEffect(() => {
     // Inject CSS
@@ -1435,10 +1388,17 @@ export default function Landing() {
     document.body.style.overflowX = 'hidden'
     document.body.style.overflow = 'hidden'
 
-    // Show title immediately — it stays until star animation finishes
-    setTitleClass('show')
+    const exitTimer = window.setTimeout(() => {
+      setSplashExiting(true)
+    }, 1600)
+    const doneTimer = window.setTimeout(() => {
+      setSplashDone(true)
+      document.body.style.overflow = ''
+    }, 2300)
 
     return () => {
+      window.clearTimeout(exitTimer)
+      window.clearTimeout(doneTimer)
       document.head.querySelectorAll('[data-landing]').forEach(el => el.remove())
       document.body.style.backgroundColor = prevBg
       document.body.style.color = prevColor
@@ -1446,99 +1406,6 @@ export default function Landing() {
       document.body.style.overflow = ''
       cleanupRef.current?.()
     }
-  }, [])
-
-  const titleRef = useRef<HTMLDivElement>(null)
-
-  const handleAsciiDone = useCallback(() => {
-    const el = titleRef.current
-    if (!el) { setSplashExiting(true); return }
-
-    // Render text to an offscreen canvas to sample pixel positions
-    const rect = el.getBoundingClientRect()
-    const dpr = window.devicePixelRatio || 1
-    const w = Math.ceil(rect.width)
-    const h = Math.ceil(rect.height)
-
-    const offscreen = document.createElement('canvas')
-    offscreen.width = w * dpr
-    offscreen.height = h * dpr
-    const octx = offscreen.getContext('2d')!
-    octx.scale(dpr, dpr)
-    const style = getComputedStyle(el)
-    octx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-    octx.fillStyle = '#111'
-    octx.textBaseline = 'top'
-    octx.letterSpacing = style.letterSpacing
-    octx.fillText(el.textContent || '', 0, 0)
-
-    // Sample dark pixels → particles
-    const imgData = octx.getImageData(0, 0, offscreen.width, offscreen.height)
-    const step = 2 // sample every 2px for density
-    interface Particle { x: number; y: number; vx: number; vy: number; life: number }
-    const particles: Particle[] = []
-    for (let py = 0; py < offscreen.height; py += step * dpr) {
-      for (let px = 0; px < offscreen.width; px += step * dpr) {
-        const idx = (py * offscreen.width + px) * 4
-        if (imgData.data[idx + 3] > 80) { // has alpha
-          particles.push({
-            x: px / dpr,
-            y: py / dpr,
-            vx: (Math.random() - 0.5) * 4,
-            vy: (Math.random() - 0.5) * 4 - 1.5,
-            life: 1,
-          })
-        }
-      }
-    }
-
-    // Hide original text, overlay canvas
-    el.style.opacity = '0'
-    const canvas = document.createElement('canvas')
-    canvas.width = w * dpr
-    canvas.height = h * dpr
-    canvas.style.width = w + 'px'
-    canvas.style.height = h + 'px'
-    canvas.className = 'splash-title-canvas'
-    el.parentElement!.appendChild(canvas)
-    const ctx = canvas.getContext('2d')!
-
-    let frame = 0
-    function animatePixels() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-      ctx.save()
-      ctx.scale(dpr, dpr)
-
-      let alive = 0
-      for (const p of particles) {
-        if (p.life <= 0) continue
-        alive++
-        p.x += p.vx
-        p.y += p.vy
-        p.vy += 0.08 // gravity
-        p.vx *= 0.99
-        p.life -= 0.025
-
-        ctx.globalAlpha = Math.max(0, p.life)
-        ctx.fillStyle = '#111'
-        ctx.fillRect(p.x, p.y, step, step)
-      }
-
-      ctx.restore()
-      frame++
-      if (alive > 0 && frame < 60) {
-        requestAnimationFrame(animatePixels)
-      } else {
-        canvas.remove()
-        setSplashExiting(true)
-        setTimeout(() => {
-          setSplashDone(true)
-          document.body.style.overflow = ''
-        }, 800)
-      }
-    }
-
-    requestAnimationFrame(animatePixels)
   }, [])
 
   // Start hero buffering as soon as markup is in the DOM (during splash)
@@ -1563,18 +1430,14 @@ export default function Landing() {
     <>
       {!splashDone && (
         <div className={`splash-screen ${splashExiting ? 'splash-exit' : ''}`}>
-          <div className="splash-ascii-wrap">
-            <AsciiRecordGrid onDone={handleAsciiDone} />
-          </div>
-          <div className="splash-title-wrap">
-            <div ref={titleRef} className={`splash-title ${titleClass}`}>Breaking Records, Inc.</div>
-          </div>
+          <img src="/br-logo.jpeg" alt="Breaking Records" className="splash-logo" />
+          <div className="splash-title">Breaking Records</div>
         </div>
       )}
       <div
         ref={containerRef}
         className="landing-wrapper"
-        style={{ opacity: splashDone ? 1 : 0, transition: 'opacity 0.8s ease' }}
+        style={{ opacity: splashDone ? 1 : 0, transition: 'opacity 0.7s ease' }}
         dangerouslySetInnerHTML={{ __html: LANDING_HTML }}
       />
     </>
@@ -1582,23 +1445,7 @@ export default function Landing() {
 }
 
 function initScrollEffects(container: HTMLElement) {
-  // Parallax on video backgrounds
-  const videoBgs = container.querySelectorAll('.about-bg, .services-bg, .featured-bg, .ds-bg')
-
-  const handleParallax = () => {
-    videoBgs.forEach(bg => {
-      const rect = (bg as HTMLElement).getBoundingClientRect()
-      const speed = 0.15
-      const yOffset = (rect.top * speed)
-      const videoEl = bg.querySelector('video') as HTMLElement
-      if (videoEl) {
-        videoEl.style.transform = `translateY(${yOffset}px) scale(1.1)`
-      }
-    })
-  }
-  window.addEventListener('scroll', handleParallax, { passive: true })
-
-  // Scale-in and slide effects via Intersection Observer
+  // Scale-in and slide effects via Intersection Observer (no video parallax — keeps playback smooth)
   const effectObs = new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (e.isIntersecting) {

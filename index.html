@@ -37,10 +37,7 @@
   .page-preloader.hidden{opacity:0;visibility:hidden;pointer-events:none}
   .preloader-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}
   .preloader-logo{width:148px;height:148px;object-fit:contain;filter:none;animation:preloaderPulse 1.8s ease-in-out infinite}
-  .preloader-ascii{font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1vw,12px);line-height:1.04;letter-spacing:1px;white-space:pre;color:#111;opacity:0.82;position:relative}
-  .preloader-ascii::after{content:'';position:absolute;inset:-8px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.75),transparent);mix-blend-mode:screen;animation:asciiSweep 1.5s linear infinite}
   .preloader-mark{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;letter-spacing:6px;text-transform:uppercase;color:#111}
-  @keyframes asciiSweep{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
   @keyframes preloaderPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(0.96);opacity:0.72}}
 
   /* ─── Glass ─── */
@@ -264,7 +261,7 @@
   .social-btn svg{width:16px;height:16px}
   .featured-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start}
   .featured-info-card{position:relative;overflow:hidden;padding:56px 58px;min-height:100%;isolation:isolate}
-  .featured-info-card::before{content:'';position:absolute;inset:0;background:url('sheroz profile.jpeg') center 10%/cover no-repeat;transform:scale(1.02);filter:grayscale(0) brightness(0.72) contrast(1.08) saturate(1.02);z-index:0}
+  .featured-info-card::before{content:'';position:absolute;inset:0;background:url('media/sheroz%20profile.jpeg') center 10%/cover no-repeat;transform:scale(1.02);filter:grayscale(0) brightness(0.72) contrast(1.08) saturate(1.02);z-index:0}
   .featured-info-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,0.12) 0%,rgba(8,8,8,0.26) 20%,rgba(8,8,8,0.62) 56%,rgba(8,8,8,0.9) 100%),linear-gradient(90deg,rgba(6,6,6,0.28) 0%,rgba(6,6,6,0.08) 44%,rgba(6,6,6,0.36) 100%);z-index:0}
   .featured-info-card>*{position:relative;z-index:1}
   .f-badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.68);margin-bottom:20px;display:flex;align-items:center;gap:8px}
@@ -305,15 +302,15 @@
   .contact-showcase-note{max-width:440px;font-size:13px;line-height:1.8;color:var(--g500)}
   .music-marquee{position:relative;overflow:hidden;padding:10px 0;mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent)}
   .music-marquee-track{display:flex;gap:18px;width:max-content;will-change:transform}
-  .music-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 clamp(235px,23vw,285px);height:378px;padding:20px;border-radius:28px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:0 24px 60px rgba(0,0,0,0.28);display:flex;align-items:flex-end;--card-offset-current:var(--card-offset,0px);transform:translateY(var(--card-offset-current));transition:transform 0.45s cubic-bezier(0.16,1,0.3,1),border-color 0.45s ease,box-shadow 0.45s ease}
+  .music-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 clamp(200px,20vw,240px);height:300px;padding:18px;border-radius:24px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);box-shadow:0 18px 48px rgba(0,0,0,0.26);display:flex;align-items:flex-end;--card-offset-current:var(--card-offset,0px);transform:translateY(var(--card-offset-current));transition:transform 0.45s cubic-bezier(0.16,1,0.3,1),border-color 0.45s ease,box-shadow 0.45s ease}
   .music-card:hover{transform:translateY(calc(var(--card-offset-current) - 10px));border-color:rgba(255,255,255,0.22);box-shadow:0 30px 90px rgba(0,0,0,0.38)}
   .music-card::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.08) 0%,rgba(0,0,0,0.18) 36%,rgba(0,0,0,0.9) 100%);z-index:1}
   .music-card::after{content:'';position:absolute;inset:1px;border-radius:27px;background:linear-gradient(135deg,rgba(255,255,255,0.14),transparent 28%,transparent 72%,rgba(255,255,255,0.06));opacity:0.9;pointer-events:none;z-index:2}
   .music-card-media{position:absolute;inset:0}
   .music-card-media img,.music-card-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .music-card-media img{filter:grayscale(1) brightness(0.4) contrast(1.1);transform:scale(1.04)}
-  .music-card-media video{filter:grayscale(0.35) brightness(0.42) contrast(1.08);transform:scale(1.06) translateZ(0);opacity:0.86;transition:transform 0.8s ease,filter 0.8s ease,opacity 0.8s ease;will-change:transform,opacity;backface-visibility:hidden}
-  .music-card:hover .music-card-media video{transform:scale(1.12) translateZ(0);filter:grayscale(0.1) brightness(0.52) contrast(1.12);opacity:0.95}
+  .music-card-media video{filter:brightness(0.5) contrast(1.05);transform:translateZ(0);opacity:0.9;transition:opacity 0.5s ease;backface-visibility:hidden}
+  .music-card:hover .music-card-media video{filter:brightness(0.58) contrast(1.08);opacity:0.98}
   .music-card-copy{position:relative;z-index:3;width:100%;display:flex;flex-direction:column;gap:12px}
   .music-card-tag{align-self:flex-start;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:10px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:var(--g300)}
   .music-card-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,3vw,38px);font-weight:700;line-height:0.95;letter-spacing:-0.03em;text-transform:uppercase}
@@ -441,9 +438,8 @@
     .release-row{padding:14px 16px}
     .featured-releases{width:100%}
     .preloader-inner{padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
-    .preloader-ascii{max-width:92vw;overflow:hidden;font-size:clamp(7px,2.2vw,11px)}
-    .music-card{flex:0 0 min(78vw,260px);height:300px;padding:16px;--card-offset-current:var(--card-offset-mobile,var(--card-offset,0px))}
-    .music-card-title{font-size:24px}
+    .music-card{flex:0 0 min(70vw,220px);height:260px;padding:14px;--card-offset-current:var(--card-offset-mobile,var(--card-offset,0px))}
+    .music-card-title{font-size:22px}
     .featured-info-card{padding:34px 24px}
     .f-bio{max-width:none;font-size:14px}
     .f-name{font-size:clamp(36px,10vw,52px)}
@@ -479,7 +475,7 @@
     .platform-card{padding:14px 16px}
     .social-btn{min-width:100%}
     .f-stats{flex-direction:column;gap:16px}
-    .music-card{flex:0 0 min(88vw,240px);height:280px}
+    .music-card{flex:0 0 min(78vw,200px);height:240px}
     .contact-grid{gap:28px}
     .philosophy h2{font-size:clamp(24px,7vw,36px)}
     .philosophy p{font-size:14px;padding:0 8px}
@@ -499,8 +495,8 @@
   @media(max-width:390px){
     .hero-title{font-size:clamp(32px,10.5vw,48px)}
     .hero-sub{font-size:12px}
-    .music-card{flex:0 0 min(92vw,220px);height:260px;border-radius:22px}
-    .music-card-title{font-size:22px}
+    .music-card{flex:0 0 min(84vw,190px);height:220px;border-radius:20px}
+    .music-card-title{font-size:20px}
     .featured-info-card{padding:24px 18px}
     .f-name{font-size:clamp(28px,9vw,40px)}
     .nav-mobile-btn{padding:10px 14px;font-size:11px;letter-spacing:1px}
@@ -518,13 +514,7 @@
 <!-- ─── Nav ─── -->
 <div class="page-preloader" id="pagePreloader" aria-hidden="true">
   <div class="preloader-inner">
-    <img src="media/br-logo.jpeg" alt="BR" class="preloader-logo">
-    <pre class="preloader-ascii" aria-hidden="true">██████╗ ██████╗
-██╔══██╗██╔══██╗
-██████╔╝██████╔╝
-██╔══██╗██╔══██╗
-██████╔╝██║  ██║
-╚═════╝ ╚═╝  ╚═╝</pre>
+    <img src="media/br-logo.jpeg" alt="Breaking Records" class="preloader-logo">
     <div class="preloader-mark">Breaking Records</div>
   </div>
 </div>
@@ -577,8 +567,8 @@
       <span class="hero-title-line">Breaking</span>
       <span class="hero-title-line hero-title-outline">Records</span>
     </h1>
-    <div class="hero-ai-tag"><span class="ai-dot"></span> Independent Label</div>
-    <p class="hero-sub">Breaking records through multinational, boundary-defying artists who bridge cultures and redefine the sound of a generation.</p>
+    <div class="hero-ai-tag"><span class="ai-dot"></span> Independent Record Label</div>
+    <p class="hero-sub">An independent label built around culture-crossing artists who deliver honest music and lasting careers.</p>
     <div class="hero-cta-row">
       <button class="btn-white" onclick="document.getElementById('artist').scrollIntoView({behavior:'smooth'})">Meet the Roster</button>
       <button class="btn-glass" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Learn More</button>
@@ -610,15 +600,15 @@
     <video autoplay muted loop playsinline preload="metadata"><source src="media/sheroz-car.mp4" type="video/mp4"></video>
   </div>
   <div class="container">
-    <div class="ai-banner-label reveal"><span class="blink">_</span> INDEPENDENT INFRASTRUCTURE</div>
-    <h2 class="reveal">We Automate The Label. Never The Music.</h2>
-    <p class="reveal">Every backend process — distribution, royalty tracking, analytics, marketing optimization — is powered by automation. The creative process stays untouched, uncompromised, and entirely human.</p>
+    <div class="ai-banner-label reveal"><span class="blink">_</span> INDEPENDENT LABEL</div>
+    <h2 class="reveal">Built For Artists. Focused On The Music.</h2>
+    <p class="reveal">From distribution and rights to marketing and release strategy, we handle the label side so artists can stay focused on creating great records.</p>
     <div class="ai-features reveal">
       <span class="ai-feature">Global Distribution</span>
-      <span class="ai-feature">Smart Royalties</span>
-      <span class="ai-feature">Auto Analytics</span>
-      <span class="ai-feature">Playlist Intelligence</span>
-      <span class="ai-feature">Human Creativity</span>
+      <span class="ai-feature">Royalty Tracking</span>
+      <span class="ai-feature">Release Analytics</span>
+      <span class="ai-feature">Playlist Pitching</span>
+      <span class="ai-feature">Artist Development</span>
     </div>
   </div>
 </section>
@@ -631,8 +621,8 @@
   <div class="container">
     <div style="text-align:center;margin-bottom:48px">
       <div class="section-label reveal">How It Works</div>
-      <h2 class="section-title reveal" style="margin-bottom:16px">One Upload. Everywhere.</h2>
-      <p class="section-desc reveal" style="max-width:560px;margin-left:auto;margin-right:auto">Drop a master file. Our system handles the rest — distribution, registration, royalty splits, and social promotion. Automatically.</p>
+      <h2 class="section-title reveal" style="margin-bottom:16px">From Master to Every Platform</h2>
+      <p class="section-desc reveal" style="max-width:560px;margin-left:auto;margin-right:auto">We coordinate distribution, rights registration, royalty tracking, and release promotion so each project is launched cleanly and professionally.</p>
     </div>
 
     <!-- Flow steps -->
@@ -716,7 +706,7 @@
       <div class="release-status-header">
         <div class="release-status-art">&#9835;</div>
         <div>
-          <div class="release-status-title">Sada Dil</div>
+          <div class="release-status-title">HASEEN</div>
           <div class="release-status-artist">Sheroz &middot; Single &middot; 2026</div>
         </div>
       </div>
@@ -742,14 +732,14 @@
     <div class="about-grid">
       <div>
         <div class="section-label reveal">About Us</div>
-        <h2 class="section-title reveal" style="margin-bottom:24px">Artist-First.<br>Human-Led.</h2>
-        <p class="about-text reveal">Breaking Records is an independent record label. We use automation to handle distribution, royalty tracking, analytics, and marketing — so our team can focus entirely on what matters: the artist and the music.</p>
-        <p class="about-text reveal">We will never use automation to create music. The creative process stays human. Always.</p>
+        <h2 class="section-title reveal" style="margin-bottom:24px">Artist-First.<br>Always.</h2>
+        <p class="about-text reveal">Breaking Records is an independent record label built to discover, develop, and release artists with a clear point of view. From A&amp;R and creative direction to release strategy and global distribution, we stay close to the music and the people who make it.</p>
+        <p class="about-text reveal">We work with artists who move between cultures and markets &mdash; helping them grow with strong records, thoughtful campaigns, and long-term career support. The creative process stays human. The business stays professional.</p>
         <div class="about-values reveal">
-          <div class="about-value">Automation handles the backend, not the art</div>
-          <div class="about-value">Authenticity over algorithms</div>
-          <div class="about-value">Global reach with cultural roots</div>
-          <div class="about-value">Transparent, real-time royalties</div>
+          <div class="about-value">Artist development before trends</div>
+          <div class="about-value">Authentic storytelling and culture</div>
+          <div class="about-value">Global reach with local roots</div>
+          <div class="about-value">Clear releases, royalties, and support</div>
         </div>
       </div>
       <div class="about-stats-grid reveal">
@@ -787,27 +777,27 @@
   <div class="container">
     <div class="section-label reveal">What We Do</div>
     <h2 class="section-title reveal">Services</h2>
-    <p class="section-desc reveal">End-to-end support for artists — powered by streamlined infrastructure.</p>
+    <p class="section-desc reveal">End-to-end support for artists &mdash; from the studio floor to a worldwide release.</p>
     <div class="services-grid">
       <div class="service-card glass reveal">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="m2 14 6-6 6 6"/><path d="m14 12 4-4 4 4"/></svg></div>
         <div class="service-title">Artist Development</div>
-        <p class="service-desc">Sound, image, and performance refinement. We help you find your voice and amplify it.</p>
+        <p class="service-desc">Sound, image, and performance refinement. We help artists find their voice and build a durable identity.</p>
       </div>
       <div class="service-card glass reveal rd1">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/><path d="M16 2h-4"/><path d="M12 2v6"/></svg></div>
         <div class="service-title">Music Production</div>
-        <p class="service-desc">Producer-led creative sessions. From studio to final master — all human, all real.</p>
+        <p class="service-desc">Producer-led sessions from first draft to final master &mdash; focused, collaborative, and release-ready.</p>
       </div>
       <div class="service-card glass reveal rd2">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
         <div class="service-title">Global Distribution</div>
-        <p class="service-desc">Automated global distribution. Your music on every platform, optimized for reach and reliability.</p>
+        <p class="service-desc">Get music onto major platforms worldwide with clean metadata, timing, and rollout support.</p>
       </div>
       <div class="service-card glass reveal rd3">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
-        <div class="service-title">Smart Marketing</div>
-        <p class="service-desc">Optimized campaigns, playlist pitching, and audience targeting. Human creativity, machine precision.</p>
+        <div class="service-title">Marketing &amp; Reach</div>
+        <p class="service-desc">Campaign planning, playlist pitching, content strategy, and audience growth built around the release.</p>
       </div>
     </div>
   </div>
@@ -912,7 +902,7 @@
     <div class="reveal">
       <div class="section-label" style="text-align:center">Philosophy</div>
       <h2>Every Decision Starts With The Artist.</h2>
-      <p>Automation handles our operations. Humans handle the art. We will never ask you to chase a trend, water down your sound, or create for an algorithm. If the music is real, the audience will find it.</p>
+      <p>We never ask artists to chase a trend, water down their sound, or create for a formula. If the music is real and the strategy is clear, the audience will find it.</p>
     </div>
   </div>
 </section>
