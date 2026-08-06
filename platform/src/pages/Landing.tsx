@@ -94,10 +94,12 @@ const LANDING_CSS = `
   .landing-wrapper .section-glow{position:relative}
   .landing-wrapper .section-glow::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent)}
 
-  .landing-wrapper{font-family:'Inter',system-ui,sans-serif;color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-  .landing-wrapper img,.landing-wrapper svg,.landing-wrapper video{max-width:100%}
+  .landing-wrapper{font-family:'Inter',system-ui,sans-serif;color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;width:100%;max-width:100vw;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .landing-wrapper img,.landing-wrapper svg{max-width:100%;height:auto}
+  .landing-wrapper video{max-width:100%}
   .landing-wrapper ::selection{background:rgba(255,255,255,0.15)}
-  .landing-wrapper .container{max-width:1200px;margin:0 auto;padding-left:max(var(--page-pad),env(safe-area-inset-left));padding-right:max(var(--page-pad),env(safe-area-inset-right))}
+  .landing-wrapper .container{max-width:1200px;margin:0 auto;width:100%;padding-left:max(var(--page-pad),env(safe-area-inset-left));padding-right:max(var(--page-pad),env(safe-area-inset-right))}
+  .landing-wrapper .section{padding:var(--section-y) 0}
 
   /* ─── Glass ─── */
   .landing-wrapper .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);border:1px solid var(--gborder);border-radius:20px}
@@ -116,6 +118,7 @@ const LANDING_CSS = `
   .landing-wrapper .nav-links a:hover{color:var(--white)}
   .landing-wrapper .nav-cta{font-size:12px;font-weight:600;color:var(--black);background:var(--white);border:none;padding:10px 24px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s;text-decoration:none}
   .landing-wrapper .nav-cta:hover{background:var(--g200);transform:translateY(-1px)}
+  .landing-wrapper .nav-desktop-actions{display:flex;align-items:center;gap:10px}
   .landing-wrapper .nav-mobile-btn{display:none;background:none;border:1px solid var(--gborder);color:var(--white);padding:10px 18px;min-height:44px;min-width:44px;font-size:12px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;border-radius:8px}
 
   /* ─── Per-section scroll color transition ─── */
@@ -392,9 +395,9 @@ const LANDING_CSS = `
   .landing-wrapper .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
   .landing-wrapper .contact-text{font-size:15px;color:var(--g400);line-height:1.9;margin-bottom:32px}
   .landing-wrapper .contact-links{display:flex;flex-direction:column;gap:12px}
-  .landing-wrapper .contact-link{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--g300);text-decoration:none;transition:color 0.3s}
+  .landing-wrapper .contact-link{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--g300);text-decoration:none;transition:color 0.3s;min-width:0;overflow-wrap:anywhere;word-break:break-word}
   .landing-wrapper .contact-link:hover{color:var(--white)}
-  .landing-wrapper .contact-link svg{width:18px;height:18px;color:var(--g500)}
+  .landing-wrapper .contact-link svg{width:18px;height:18px;min-width:18px;flex-shrink:0;color:var(--g500)}
   .landing-wrapper .contact-form-card{padding:40px}
   .landing-wrapper .form-group{margin-bottom:20px}
   .landing-wrapper .form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--g500);margin-bottom:8px;display:block}
@@ -454,78 +457,105 @@ const LANDING_CSS = `
     .landing-wrapper .ds-sources-grid{grid-template-columns:repeat(3,1fr)}
     .landing-wrapper .featured-layout{gap:32px}
     .landing-wrapper .featured-info-top{flex-direction:column}
-    .landing-wrapper .sheroz-pfp{width:100%;height:240px}
+    .landing-wrapper .featured-info-card{height:auto;min-height:0}
+    .landing-wrapper .sheroz-pfp{width:100%;max-width:320px;height:240px;object-fit:cover}
     .landing-wrapper .hero-glass-grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
-    .landing-wrapper .new-release-layout{grid-template-columns:1fr;gap:18px}
+    .landing-wrapper .new-release-layout{grid-template-columns:1fr;gap:18px;max-width:520px}
     .landing-wrapper .new-release-copy,.landing-wrapper .new-release-showcase{min-height:0}
     .landing-wrapper .new-release-showcase{grid-template-rows:repeat(2,minmax(220px,1fr))}
+    .landing-wrapper .release-strip-shell{border-radius:24px}
   }
   @media(max-width:768px){
     :root{--page-pad:20px;--section-y:clamp(56px,14vw,88px);--nav-h:60px}
+    html,body{overflow-x:hidden;max-width:100%}
     .landing-wrapper .data-sources-section .container>div[style]{margin-bottom:32px!important}
     .landing-wrapper .data-sources-section .section-desc{margin-left:0!important;margin-right:0!important}
     .landing-wrapper nav{padding-top:env(safe-area-inset-top,0)}
-    .landing-wrapper .nav-links,.landing-wrapper .nav-cta{display:none}
-    .landing-wrapper .nav-mobile-btn{display:block}
+    .landing-wrapper .nav-links,.landing-wrapper .nav-desktop-actions{display:none}
+    .landing-wrapper .nav-mobile-btn{display:inline-flex;align-items:center;justify-content:center}
     .landing-wrapper .nav-logo span{font-size:12px;letter-spacing:2px}
     .landing-wrapper .hero-glass-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
     .landing-wrapper .hero-glass-cell{backdrop-filter:blur(4px) saturate(1.1);-webkit-backdrop-filter:blur(4px) saturate(1.1)}
-    .landing-wrapper .hero-content{padding:calc(var(--nav-h) + 12px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left))}
-    .landing-wrapper .hero-logo-mark{width:52px;height:52px;margin-bottom:18px}
+    .landing-wrapper .hero-content{padding:calc(var(--nav-h) + 16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left));gap:0;width:100%}
+    .landing-wrapper .hero-logo-mark{width:52px;height:52px;margin-bottom:18px;flex-shrink:0}
     .landing-wrapper .hero-title{font-size:clamp(40px,12vw,72px);letter-spacing:-1px;overflow-wrap:break-word;word-break:break-word;max-width:100%}
     .landing-wrapper .hero-title-line{max-width:100%}
     .landing-wrapper .hero-title-outline{-webkit-text-stroke-width:1px}
     .landing-wrapper .hero-sub{font-size:14px;max-width:100%;padding:0 4px}
-    .landing-wrapper .hero-ai-tag{font-size:10px;letter-spacing:2px;padding:8px 16px}
-    .landing-wrapper .hero-cta-row{width:100%;max-width:300px;flex-direction:column;align-items:stretch;gap:12px;margin-top:22px}
-    .landing-wrapper .btn-white,.landing-wrapper .btn-glass{width:100%;padding:15px 24px;text-align:center}
+    .landing-wrapper .hero-ai-tag{font-size:10px;letter-spacing:1.5px;padding:8px 14px;max-width:100%;text-align:center;line-height:1.4;white-space:normal}
+    .landing-wrapper .hero-cta-row{width:100%;max-width:320px;flex-direction:column;align-items:stretch;gap:12px;margin-top:22px}
+    .landing-wrapper .btn-white,.landing-wrapper .btn-glass{width:100%;padding:15px 24px;text-align:center;min-height:48px}
     .landing-wrapper .section-desc{margin-bottom:36px;font-size:14px;max-width:100%}
-    .landing-wrapper .section-title{max-width:100%;letter-spacing:-0.5px}
+    .landing-wrapper .section-title{max-width:100%;letter-spacing:-0.5px;font-size:clamp(28px,8vw,44px)}
+    .landing-wrapper .new-release-kicker{margin-bottom:28px;gap:10px;padding:0 4px}
+    .landing-wrapper .new-release-heading{font-size:clamp(18px,5vw,26px);letter-spacing:3px;text-align:center}
+    .landing-wrapper .new-release-heading-line::before,.landing-wrapper .new-release-heading-line::after{width:24px}
+    .landing-wrapper .new-release-sub{letter-spacing:2px;font-size:11px}
+    .landing-wrapper .new-release-layout{max-width:100%;gap:16px}
     .landing-wrapper .new-release-copy{padding:24px 20px}
     .landing-wrapper .new-release-title{font-size:clamp(40px,12vw,58px);letter-spacing:-2px}
     .landing-wrapper .new-release-details{grid-template-columns:1fr;gap:10px}
     .landing-wrapper .new-release-card-body{padding:16px}
-    .landing-wrapper .new-release-card{max-height:460px;aspect-ratio:3/4}
+    .landing-wrapper .new-release-card{max-height:none;aspect-ratio:3/4;width:100%;border-radius:22px}
+    .landing-wrapper .new-release-card:hover{transform:none}
     .landing-wrapper .new-release-song{font-size:clamp(28px,8vw,40px)}
-    .landing-wrapper .release-card-mini{min-width:168px;max-width:168px;height:268px;padding:14px}
-    .landing-wrapper .release-card-mini-title{font-size:17px}
+    .landing-wrapper .new-release-badge{padding:7px 10px;letter-spacing:1.2px;font-size:9px}
+    .landing-wrapper .release-strip-section{padding:0 0 var(--section-y)}
+    .landing-wrapper .release-strip-shell{border-radius:20px;margin:0}
+    .landing-wrapper .release-strip-inner{padding:20px 16px}
+    .landing-wrapper .release-strip-header{margin-bottom:18px;align-items:flex-start}
+    .landing-wrapper .release-strip-title{font-size:clamp(22px,7vw,32px)}
+    .landing-wrapper .release-strip-sub{letter-spacing:2px;font-size:11px}
+    .landing-wrapper .release-strip-viewport{-webkit-overflow-scrolling:touch}
+    .landing-wrapper .release-card-mini{min-width:150px;max-width:150px;height:240px;padding:12px;border-radius:18px}
+    .landing-wrapper .release-card-mini-title{font-size:15px}
     .landing-wrapper .services-grid{grid-template-columns:1fr}
     .landing-wrapper .service-card{padding:28px 22px}
     .landing-wrapper .about-stats-grid{grid-template-columns:1fr 1fr}
     .landing-wrapper .about-stat-card{padding:24px 20px}
     .landing-wrapper .about-stat-num{font-size:30px}
+    .landing-wrapper .about-text{font-size:14px}
     .landing-wrapper .footer-brand{font-size:clamp(48px,14vw,80px);letter-spacing:-2px}
     .landing-wrapper .footer-tagline{letter-spacing:4px;font-size:11px}
-    .landing-wrapper .featured-header{flex-direction:column;align-items:flex-start;margin-bottom:40px}
+    .landing-wrapper .featured-header{flex-direction:column;align-items:flex-start;margin-bottom:32px;gap:16px}
     .landing-wrapper .featured-header-right{width:100%}
-    .landing-wrapper .social-btn{flex:1 1 auto;justify-content:center;min-width:calc(50% - 6px)}
+    .landing-wrapper .social-btn{flex:1 1 auto;justify-content:center;min-width:calc(50% - 6px);min-height:44px}
     .landing-wrapper .footer-inner{padding:0}
     .landing-wrapper .footer-socials{flex-wrap:wrap}
-    .landing-wrapper .video-moment{height:55vh;min-height:350px}
-    .landing-wrapper .video-moment-caption{bottom:max(20px,env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));gap:16px}
-    .landing-wrapper .video-moment-caption-glass{padding:16px 20px;max-width:100%}
+    .landing-wrapper .video-moment{height:52vh;min-height:320px}
+    .landing-wrapper .video-moment-caption{bottom:max(16px,env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:12px}
+    .landing-wrapper .video-moment-caption-glass{padding:14px 16px;max-width:100%;width:100%}
     .landing-wrapper .video-moment-badge{align-self:flex-start;white-space:normal}
     .landing-wrapper .ds-connect-lines-left,.landing-wrapper .ds-connect-lines-right{display:none}
     .landing-wrapper .ds-lines-and-sources{flex-direction:column;align-items:stretch}
     .landing-wrapper .ds-sources-grid{grid-template-columns:1fr 1fr;gap:8px}
     .landing-wrapper .ds-source-name{font-size:11px;white-space:normal}
-    .landing-wrapper .ds-center{padding:0}
+    .landing-wrapper .ds-source-card{min-width:0}
+    .landing-wrapper .ds-center{padding:0;width:100%}
     .landing-wrapper .ds-agent{padding:16px 0}
-    .landing-wrapper .release-status{padding:24px 22px}
+    .landing-wrapper .ds-flow-connector{padding:16px 0}
+    .landing-wrapper .release-status{padding:22px 18px;width:100%;max-width:100%}
     .landing-wrapper .status-step-time{display:none}
-    .landing-wrapper .featured-info-card{padding:32px 24px}
+    .landing-wrapper .featured-info-card{padding:28px 20px}
     .landing-wrapper .featured-info-top{gap:20px}
+    .landing-wrapper .featured-releases{min-width:0}
     .landing-wrapper .f-bio{font-size:14px}
     .landing-wrapper .f-stats{gap:20px}
+    .landing-wrapper .r-info{min-width:0}
+    .landing-wrapper .r-name{overflow-wrap:anywhere}
     .landing-wrapper .contact-section{padding-bottom:calc(var(--section-y) + env(safe-area-inset-bottom,0))}
-    .landing-wrapper .contact-form-card{padding:28px 22px}
+    .landing-wrapper .contact-form-card{padding:24px 18px;width:100%}
     .landing-wrapper .form-input,.landing-wrapper .form-textarea{font-size:16px}
+    .landing-wrapper .form-submit{min-height:48px}
     .landing-wrapper .contact-text{font-size:14px}
-    .landing-wrapper .release-row{padding:14px 16px}
-    .landing-wrapper .overlay-menu{padding:env(safe-area-inset-top,0) 24px env(safe-area-inset-bottom,0)}
-    .landing-wrapper .overlay-close{top:max(20px,env(safe-area-inset-top,20px));right:max(20px,env(safe-area-inset-right))}
-    .landing-wrapper .login-overlay{padding:max(16px,env(safe-area-inset-left))}
-    .landing-wrapper .login-card{padding:32px 24px;max-width:calc(100vw - 32px)}
+    .landing-wrapper .contact-link{font-size:13px;gap:10px}
+    .landing-wrapper .release-row{padding:14px 16px;gap:12px}
+    .landing-wrapper .overlay-menu{padding:env(safe-area-inset-top,0) 24px env(safe-area-inset-bottom,0);gap:22px}
+    .landing-wrapper .overlay-menu a{font-size:clamp(28px,9vw,44px);padding:8px 0}
+    .landing-wrapper .overlay-close{top:max(20px,env(safe-area-inset-top,20px));right:max(20px,env(safe-area-inset-right));width:44px;height:44px}
+    .landing-wrapper .login-overlay{padding:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+    .landing-wrapper .login-card{padding:32px 24px;max-width:calc(100vw - 32px);width:100%}
+    .landing-wrapper .login-card input{font-size:16px}
     .splash-title{letter-spacing:4px;font-size:clamp(10px,2.5vw,14px);padding:0 12px;text-align:center;line-height:1.5}
     .splash-logo{width:min(120px,46vw)}
   }
@@ -537,31 +567,40 @@ const LANDING_CSS = `
     .landing-wrapper .hero-sub{font-size:13px;line-height:1.7}
     .landing-wrapper .hero-content{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
     .landing-wrapper .hero-cta-row{max-width:100%}
+    .landing-wrapper .hero-ai-tag{letter-spacing:1px;font-size:9px}
     .landing-wrapper .about-stats-grid{grid-template-columns:1fr}
     .landing-wrapper .ds-sources-grid{grid-template-columns:1fr}
     .landing-wrapper .ds-source-card{padding:12px}
     .landing-wrapper .social-btn{min-width:100%}
     .landing-wrapper .f-stats{flex-direction:column;gap:16px}
-    .landing-wrapper .featured-info-card{padding:28px 20px}
+    .landing-wrapper .featured-info-card{padding:24px 16px}
     .landing-wrapper .f-name{font-size:clamp(32px,10vw,44px)}
+    .landing-wrapper .sheroz-pfp{height:200px;max-width:100%}
+    .landing-wrapper .new-release-card{border-radius:18px}
+    .landing-wrapper .new-release-heading-line{flex-wrap:wrap}
+    .landing-wrapper .release-card-mini{min-width:136px;max-width:136px;height:220px}
+    .landing-wrapper .release-strip-inner{padding:16px 12px}
     .landing-wrapper .footer-brand{letter-spacing:-1px}
     .landing-wrapper .section-label{letter-spacing:3px}
     .landing-wrapper .vmc-title{font-size:16px}
-    .landing-wrapper .vmc-desc{font-size:12px}
+    .landing-wrapper .vmc-desc{font-size:12px;line-height:1.5}
     .landing-wrapper .glass,.landing-wrapper .glass-strong{border-radius:16px}
+    .landing-wrapper .contact-form-card{padding:20px 16px}
   }
   @media(max-width:390px){
     .landing-wrapper .hero-title{font-size:clamp(32px,10.5vw,48px)}
     .landing-wrapper .hero-sub{font-size:12px}
-    .landing-wrapper .featured-info-card{padding:24px 18px}
+    .landing-wrapper .featured-info-card{padding:20px 14px}
     .landing-wrapper .f-name{font-size:clamp(28px,9vw,40px)}
     .landing-wrapper .nav-mobile-btn{padding:10px 14px;font-size:11px}
     .landing-wrapper .overlay-menu a{font-size:clamp(24px,8vw,40px)}
+    .landing-wrapper .new-release-song{font-size:clamp(24px,7.5vw,34px)}
+    .landing-wrapper .release-card-mini{min-width:128px;max-width:128px;height:210px}
     .splash-title{letter-spacing:3px}
   }
   @media(prefers-reduced-motion:reduce){
     .landing-wrapper{scroll-behavior:auto}
-    .landing-wrapper .reveal,.landing-wrapper .hero-video-bg video,.landing-wrapper .footer-blob,.landing-wrapper .ai-dot{transition:none;animation:none}
+    .landing-wrapper .reveal,.landing-wrapper .hero-video-bg video,.landing-wrapper .footer-blob,.landing-wrapper .ai-dot,.landing-wrapper .release-strip-track{transition:none;animation:none}
   }
 `
 
@@ -579,7 +618,7 @@ const LANDING_HTML = `
       <a href="#artist">Roster</a>
       <a href="#contact">Contact</a>
     </div>
-    <div style="display:flex;align-items:center;gap:10px">
+    <div class="nav-desktop-actions">
       <button class="nav-cta" style="background:transparent;border:1px solid var(--gborder);color:var(--white);cursor:pointer" id="loginBtn">Login</button>
       <a href="#contact" class="nav-cta">Get in Touch</a>
     </div>
@@ -593,6 +632,8 @@ const LANDING_HTML = `
   <a href="#services">Services</a>
   <a href="#artist">Roster</a>
   <a href="#contact">Contact</a>
+  <a href="#contact" id="overlayGetInTouch">Get in Touch</a>
+  <button type="button" id="overlayLoginBtn" class="btn-white" style="margin-top:8px;pointer-events:auto">Login</button>
 </div>
 
 <!-- Hero -->
@@ -1194,10 +1235,10 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
   const menuBtn = container.querySelector('#menuBtn') as HTMLElement
   const overlay = container.querySelector('#overlayMenu') as HTMLElement
   const closeBtn = container.querySelector('#closeMenu') as HTMLElement
+  const closeOverlay = () => { overlay?.classList.remove('open'); document.body.style.overflow = '' }
   menuBtn?.addEventListener('click', () => { overlay?.classList.add('open'); document.body.style.overflow = 'hidden' })
-  closeBtn?.addEventListener('click', () => { overlay?.classList.remove('open'); document.body.style.overflow = '' })
-  overlay?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { overlay.classList.remove('open'); document.body.style.overflow = '' }))
-
+  closeBtn?.addEventListener('click', closeOverlay)
+  overlay?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeOverlay))
   // Scroll reveal
   const obs = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target) } })
@@ -1239,12 +1280,18 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
 
   // Login Modal
   const loginBtn = container.querySelector('#loginBtn') as HTMLElement
+  const overlayLoginBtn = container.querySelector('#overlayLoginBtn') as HTMLElement
   const loginOverlay = container.querySelector('#loginOverlay') as HTMLElement
   const loginClose = container.querySelector('#loginClose') as HTMLElement
   const loginForm = container.querySelector('#loginForm') as HTMLFormElement
   const loginError = container.querySelector('#loginError') as HTMLElement
-
-  loginBtn?.addEventListener('click', () => { loginOverlay?.classList.add('open'); document.body.style.overflow = 'hidden' })
+  const openLogin = () => {
+    closeOverlay()
+    loginOverlay?.classList.add('open')
+    document.body.style.overflow = 'hidden'
+  }
+  loginBtn?.addEventListener('click', openLogin)
+  overlayLoginBtn?.addEventListener('click', openLogin)
   loginClose?.addEventListener('click', () => { loginOverlay?.classList.remove('open'); document.body.style.overflow = '' })
   loginOverlay?.addEventListener('click', (e) => { if (e.target === loginOverlay) { loginOverlay.classList.remove('open'); document.body.style.overflow = '' } })
 
