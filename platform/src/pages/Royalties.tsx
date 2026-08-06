@@ -185,7 +185,7 @@ export default function Royalties() {
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
                       <XAxis dataKey="month" stroke="#adb5bd" fontSize={11} tickLine={false} axisLine={false} />
                       <YAxis stroke="#adb5bd" fontSize={11} tickLine={false} axisLine={false} tickFormatter={v => `$${v / 1000}K`} />
-                      <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toLocaleString()}`, 'Royalties']} />
+                      <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`$${Number(v).toLocaleString()}`, 'Royalties']} />
                       <Area type="monotone" dataKey="amount" stroke="#1a1a1a" fill="url(#royaltyGrad)" strokeWidth={1.5} />
                     </AreaChart>
                   </ResponsiveContainer>

@@ -107,7 +107,7 @@ export default function Analytics() {
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
                     <XAxis dataKey="month" stroke="#adb5bd" fontSize={11} tickLine={false} axisLine={false} />
                     <YAxis stroke="#adb5bd" fontSize={11} tickLine={false} axisLine={false} tickFormatter={v => `$${v / 1000}K`} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(value: number, name: string) => [`$${value.toLocaleString()}`, name.charAt(0).toUpperCase() + name.slice(1)]} />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(value, name) => [`$${Number(value).toLocaleString()}`, String(name).charAt(0).toUpperCase() + String(name).slice(1)]} />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
                     <Bar dataKey="streaming" fill="#1a1a1a" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="sync" fill="#9ca3af" radius={[3, 3, 0, 0]} />
@@ -207,7 +207,7 @@ export default function Analytics() {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v}%`, 'Share']} />
+                      <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${Number(v)}%`, 'Share']} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>

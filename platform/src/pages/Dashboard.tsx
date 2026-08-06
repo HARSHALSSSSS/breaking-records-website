@@ -284,7 +284,7 @@ export default function Dashboard() {
                   <YAxis stroke="#adb5bd" fontSize={11} tickLine={false} axisLine={false} tickFormatter={v => `${(v / 1000000).toFixed(1)}M`} />
                   <Tooltip
                     contentStyle={{ backgroundColor: 'white', border: '1px solid rgba(0,0,0,0.08)', borderRadius: '10px', fontSize: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}
-                    formatter={(value: number) => [`${(value / 1000000).toFixed(2)}M`, 'Streams']}
+                    formatter={(value) => [`${(Number(value) / 1000000).toFixed(2)}M`, 'Streams']}
                   />
                   <Area type="monotone" dataKey="streams" stroke="#1a1a1a" fill="url(#streamGradient)" strokeWidth={1.5} />
                 </AreaChart>
@@ -308,7 +308,7 @@ export default function Dashboard() {
                   <YAxis type="category" dataKey="name" stroke="#adb5bd" fontSize={11} tickLine={false} axisLine={false} width={75} />
                   <Tooltip
                     contentStyle={{ backgroundColor: 'white', border: '1px solid rgba(0,0,0,0.08)', borderRadius: '10px', fontSize: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}
-                    formatter={(value: number) => [`${(value / 1000000).toFixed(2)}M`, 'Streams']}
+                    formatter={(value) => [`${(Number(value) / 1000000).toFixed(2)}M`, 'Streams']}
                   />
                   <Bar dataKey="streams" fill="#1a1a1a" radius={[0, 6, 6, 0]} />
                 </BarChart>
