@@ -229,54 +229,17 @@ const LANDING_CSS = `
   .landing-wrapper .new-release-card--primary .new-release-song,.landing-wrapper .new-release-card--secondary .new-release-song{max-width:none;font-size:clamp(32px,4vw,48px)}
   .landing-wrapper .data-sources-section{padding:var(--section-y) 0;position:relative;overflow:hidden}
   .landing-wrapper .data-sources-section .container{position:relative;z-index:2}
-  .landing-wrapper .ds-bg{position:absolute;inset:0;z-index:0}
-  .landing-wrapper .ds-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(0.15) contrast(1.1);transition:filter 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)}
-  /* section-color override is in the transition section above */
-  .landing-wrapper .ds-layout{display:grid;grid-template-columns:auto 1fr auto;gap:0;align-items:center}
-  .landing-wrapper .ds-agent{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px}
-  .landing-wrapper .ds-agent-icon{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.06);border:2px solid rgba(74,222,128,0.3);display:flex;align-items:center;justify-content:center;animation:nodePulse 2s ease-in-out infinite}
-  .landing-wrapper .ds-agent-icon img{width:36px;height:36px;filter:invert(1);opacity:0.9}
-  .landing-wrapper .ds-agent-label{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--g400);text-align:center}
-  .landing-wrapper .ds-agent-sublabel{font-family:'JetBrains Mono',monospace;font-size:9px;color:#4ade80;text-transform:uppercase;letter-spacing:1px}
-  .landing-wrapper .ds-center{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px}
-  .landing-wrapper .ds-lines-and-sources{display:flex;align-items:center;gap:0;width:100%}
-  .landing-wrapper .ds-connect-lines-left{display:flex;flex-direction:column;gap:8px;width:40px;flex-shrink:0}
-  .landing-wrapper .ds-connect-line{height:2px;background:linear-gradient(90deg,rgba(74,222,128,0.4),rgba(74,222,128,0.15));border-radius:2px;position:relative;overflow:hidden}
-  .landing-wrapper .ds-connect-line::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#4ade80,transparent);animation:flowPulse 2s ease-in-out infinite}
-  .landing-wrapper .ds-sources-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:1}
-  .landing-wrapper .ds-source-card{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--gborder);background:rgba(255,255,255,0.03);backdrop-filter:blur(16px);transition:all 0.5s cubic-bezier(0.16,1,0.3,1);opacity:0;transform:translateX(-12px)}
-  .landing-wrapper .ds-source-card.active{opacity:1;transform:translateX(0);border-color:rgba(255,255,255,0.15);background:rgba(255,255,255,0.05)}
-  .landing-wrapper .ds-source-icon{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .landing-wrapper .ds-source-name{font-size:12px;font-weight:600;white-space:nowrap}
-  .landing-wrapper .ds-source-status{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--g600);transition:color 0.3s}
-  .landing-wrapper .ds-source-card.active .ds-source-status{color:#4ade80}
-  .landing-wrapper .ds-flow-connector{display:flex;align-items:center;justify-content:center;padding:24px 0}
-  .landing-wrapper .ds-flow-line{height:2px;flex:1;background:linear-gradient(90deg,transparent,rgba(74,222,128,0.3),rgba(74,222,128,0.6));border-radius:2px;position:relative;overflow:hidden}
-  .landing-wrapper .ds-flow-line::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#4ade80,transparent);animation:flowPulse 2s ease-in-out infinite}
-  @keyframes flowPulse{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-  .landing-wrapper .ds-flow-node{width:48px;height:48px;border-radius:50%;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;animation:nodePulse 2s ease-in-out infinite}
-  @keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.2)}50%{box-shadow:0 0 0 12px rgba(74,222,128,0)}}
-  .landing-wrapper .ds-connect-lines-right{display:flex;flex-direction:column;gap:8px;width:40px;flex-shrink:0}
-  .landing-wrapper .ds-connect-line-r{height:2px;background:linear-gradient(90deg,rgba(74,222,128,0.15),rgba(34,211,238,0.4));border-radius:2px;position:relative;overflow:hidden}
-  .landing-wrapper .ds-connect-line-r::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#22d3ee);animation:flowPulse 2s ease-in-out infinite 0.5s}
-  .landing-wrapper .ds-right{display:flex;flex-direction:column;align-items:center;padding:0 8px}
-
-  /* Release status card (kept from pipeline) */
-  .landing-wrapper .release-status{border-radius:20px;border:1px solid var(--gborder);background:rgba(255,255,255,0.03);backdrop-filter:blur(24px);overflow:hidden;padding:32px}
-  .landing-wrapper .release-status-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-  .landing-wrapper .release-status-art{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:22px}
-  .landing-wrapper .release-status-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700}
-  .landing-wrapper .release-status-artist{font-size:13px;color:var(--g500);font-weight:500}
-  .landing-wrapper .release-status-progress{height:4px;border-radius:4px;background:rgba(255,255,255,0.06);margin-bottom:24px;overflow:hidden}
-  .landing-wrapper .release-status-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,#4ade80,#22d3ee);width:0%;transition:width 1s cubic-bezier(0.16,1,0.3,1)}
-  .landing-wrapper .status-steps{display:flex;flex-direction:column;gap:14px}
-  .landing-wrapper .status-step{display:flex;align-items:center;gap:14px;opacity:0;transform:translateX(-10px);transition:all 0.4s}
-  .landing-wrapper .status-step.active{opacity:1;transform:translateX(0)}
-  .landing-wrapper .status-step-dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--gborder);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all 0.3s}
-  .landing-wrapper .status-step.active .status-step-dot{border-color:#4ade80;background:rgba(74,222,128,0.1);color:#4ade80}
-  .landing-wrapper .status-step-text{font-size:13px;font-weight:500;color:var(--g400)}
-  .landing-wrapper .status-step.active .status-step-text{color:var(--white)}
-  .landing-wrapper .status-step-time{font-size:11px;color:var(--g600);margin-left:auto;white-space:nowrap}
+  .landing-wrapper .how-head{text-align:center;max-width:640px;margin:0 auto 56px}
+  .landing-wrapper .how-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative}
+  .landing-wrapper .how-steps::before{content:'';position:absolute;top:36px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.18),transparent);pointer-events:none}
+  .landing-wrapper .how-step{position:relative;z-index:1;padding:28px 22px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:border-color 0.35s ease,transform 0.35s ease,background 0.35s ease}
+  .landing-wrapper .how-step:hover{border-color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.05);transform:translateY(-4px)}
+  .landing-wrapper .how-step-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:2px;color:rgba(255,255,255,0.45);margin-bottom:18px}
+  .landing-wrapper .how-step-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);margin-bottom:20px;color:var(--white)}
+  .landing-wrapper .how-step-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;line-height:1.15}
+  .landing-wrapper .how-step-desc{font-size:13px;line-height:1.7;color:var(--g400)}
+  .landing-wrapper .how-platforms{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:40px}
+  .landing-wrapper .how-platform{padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--g400)}
 
   /* ─── About ─── */
   .landing-wrapper .about-section{position:relative;overflow:hidden}
@@ -452,9 +415,8 @@ const LANDING_CSS = `
     .landing-wrapper .video-moment{height:65vh;min-height:400px}
     .landing-wrapper .video-moment-caption{flex-direction:column;align-items:flex-start}
     .landing-wrapper .video-moment-caption-glass{max-width:100%}
-    .landing-wrapper .ds-layout{grid-template-columns:1fr;gap:32px}
-    .landing-wrapper .ds-agent,.landing-wrapper .ds-right{width:100%}
-    .landing-wrapper .ds-sources-grid{grid-template-columns:repeat(3,1fr)}
+    .landing-wrapper .how-steps{grid-template-columns:1fr 1fr;gap:16px}
+    .landing-wrapper .how-steps::before{display:none}
     .landing-wrapper .featured-layout{gap:32px}
     .landing-wrapper .featured-info-top{flex-direction:column}
     .landing-wrapper .featured-info-card{height:auto;min-height:0}
@@ -527,15 +489,10 @@ const LANDING_CSS = `
     .landing-wrapper .video-moment-caption-glass{padding:14px 16px;max-width:100%;width:100%}
     .landing-wrapper .video-moment-badge{align-self:flex-start;white-space:normal}
     .landing-wrapper .ds-connect-lines-left,.landing-wrapper .ds-connect-lines-right{display:none}
-    .landing-wrapper .ds-lines-and-sources{flex-direction:column;align-items:stretch}
-    .landing-wrapper .ds-sources-grid{grid-template-columns:1fr 1fr;gap:8px}
-    .landing-wrapper .ds-source-name{font-size:11px;white-space:normal}
-    .landing-wrapper .ds-source-card{min-width:0}
-    .landing-wrapper .ds-center{padding:0;width:100%}
-    .landing-wrapper .ds-agent{padding:16px 0}
-    .landing-wrapper .ds-flow-connector{padding:16px 0}
-    .landing-wrapper .release-status{padding:22px 18px;width:100%;max-width:100%}
-    .landing-wrapper .status-step-time{display:none}
+    .landing-wrapper .how-steps{grid-template-columns:1fr;gap:14px}
+    .landing-wrapper .how-head{margin-bottom:36px}
+    .landing-wrapper .how-step{padding:24px 20px}
+    .landing-wrapper .how-platforms{gap:8px;margin-top:28px}
     .landing-wrapper .featured-info-card{padding:28px 20px}
     .landing-wrapper .featured-info-top{gap:20px}
     .landing-wrapper .featured-releases{min-width:0}
@@ -569,8 +526,7 @@ const LANDING_CSS = `
     .landing-wrapper .hero-cta-row{max-width:100%}
     .landing-wrapper .hero-ai-tag{letter-spacing:1px;font-size:9px}
     .landing-wrapper .about-stats-grid{grid-template-columns:1fr}
-    .landing-wrapper .ds-sources-grid{grid-template-columns:1fr}
-    .landing-wrapper .ds-source-card{padding:12px}
+    .landing-wrapper .how-platform{font-size:10px;padding:8px 12px}
     .landing-wrapper .social-btn{min-width:100%}
     .landing-wrapper .f-stats{flex-direction:column;gap:16px}
     .landing-wrapper .featured-info-card{padding:24px 16px}
@@ -733,21 +689,21 @@ const LANDING_HTML = `
     <div class="about-grid">
       <div>
         <div class="section-label reveal">About Us</div>
-        <h2 class="section-title reveal" style="margin-bottom:24px">Artist-First.<br>Always.</h2>
-        <p class="about-text reveal">Breaking Records is an independent record label built to discover, develop, and release artists with a clear point of view. From A&amp;R and creative direction to release strategy and global distribution, we stay close to the music and the people who make it.</p>
-        <p class="about-text reveal">We work with artists who move between cultures and markets &mdash; helping them grow with strong records, thoughtful campaigns, and long-term career support. The creative process stays human. The business stays professional.</p>
+        <h2 class="section-title reveal" style="margin-bottom:24px">Independent.<br>Artist-First.</h2>
+        <p class="about-text reveal">Breaking Records LLC is an independent label based in Boston, MA. We discover, develop, and release artists with a clear cultural point of view &mdash; music that moves between South Asian storytelling and contemporary Western pop, hip-hop, and R&amp;B.</p>
+        <p class="about-text reveal">Our flagship artist is Sheroz (Shehroz Mazhar), born in Kharian, Punjab and based with the label in Boston. From first masters to DistroKid delivery, rights setup, and partner-led campaigns, we stay close to the music and the people who make it.</p>
         <div class="about-values reveal">
-          <div class="about-value">Artist development before trends</div>
-          <div class="about-value">Authentic storytelling and culture</div>
-          <div class="about-value">Global reach with local roots</div>
-          <div class="about-value">Clear releases, royalties, and support</div>
+          <div class="about-value">Punjabi storytelling with Western production</div>
+          <div class="about-value">Audience across the US, UK, Canada, Pakistan &amp; India</div>
+          <div class="about-value">DistroKid for worldwide platform delivery</div>
+          <div class="about-value">Marketing through trusted campaign partners</div>
         </div>
       </div>
       <div class="about-stats-grid reveal">
-        <div class="about-stat-card glass"><div class="about-stat-num">500K+</div><div class="about-stat-label">Total Streams</div></div>
-        <div class="about-stat-card glass"><div class="about-stat-num">44.3K</div><div class="about-stat-label">Monthly Listeners</div></div>
-        <div class="about-stat-card glass"><div class="about-stat-num">15+</div><div class="about-stat-label">Releases</div></div>
-        <div class="about-stat-card glass"><div class="about-stat-num">2.5M+</div><div class="about-stat-label">Total Plays</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">141K</div><div class="about-stat-label">Monthly Listeners</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">1.5M+</div><div class="about-stat-label">Spotify Streams</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">3.6M+</div><div class="about-stat-label">Total Plays</div></div>
+        <div class="about-stat-card glass"><div class="about-stat-num">235K</div><div class="about-stat-label">YouTube Subscribers</div></div>
       </div>
     </div>
   </div>
@@ -758,137 +714,79 @@ const LANDING_HTML = `
   <div class="container">
     <div class="section-label reveal">What We Do</div>
     <h2 class="section-title reveal">Services</h2>
-    <p class="section-desc reveal">End-to-end support for artists &mdash; from the studio floor to a worldwide release.</p>
+    <p class="section-desc reveal">Label operations built around the artist &mdash; with DistroKid for delivery and marketing partners for reach.</p>
     <div class="services-grid">
       <div class="service-card glass reveal">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="m2 14 6-6 6 6"/><path d="m14 12 4-4 4 4"/></svg></div>
         <div class="service-title">Artist Development</div>
-        <p class="service-desc">Sound, image, and performance refinement. We help artists find their voice and build a durable identity.</p>
+        <p class="service-desc">A&amp;R, creative direction, and career guidance so the artist identity stays clear from project to project.</p>
       </div>
       <div class="service-card glass reveal rd1">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/><path d="M16 2h-4"/><path d="M12 2v6"/></svg></div>
         <div class="service-title">Music Production</div>
-        <p class="service-desc">Producer-led sessions from first draft to final master &mdash; focused, collaborative, and release-ready.</p>
+        <p class="service-desc">Producer-led sessions from draft to final master &mdash; focused, collaborative, and release-ready.</p>
       </div>
       <div class="service-card glass reveal rd2">
         <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-        <div class="service-title">Global Distribution</div>
-        <p class="service-desc">Get music onto major platforms worldwide with clean metadata, timing, and rollout support.</p>
+        <div class="service-title">DistroKid Delivery</div>
+        <p class="service-desc">We prepare releases and deliver through DistroKid so music reaches Spotify, Apple Music, YouTube, and more worldwide.</p>
       </div>
       <div class="service-card glass reveal rd3">
-        <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
-        <div class="service-title">Marketing &amp; Reach</div>
-        <p class="service-desc">Campaign planning, playlist pitching, content strategy, and audience growth built around the release.</p>
+        <div class="service-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="service-title">Marketing Partners</div>
+        <p class="service-desc">We work with trusted marketing people and campaign partners for playlist pitching, content, and audience growth.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Data Sources Section -->
+<!-- How It Works -->
 <section class="data-sources-section" id="pipeline">
   <div class="container">
-    <div style="text-align:center;margin-bottom:48px">
+    <div class="how-head">
       <div class="section-label reveal">How It Works</div>
-      <h2 class="section-title reveal" style="margin-bottom:16px">From Master to Every Platform</h2>
-      <p class="section-desc reveal" style="max-width:560px;margin-left:auto;margin-right:auto">We coordinate distribution, rights registration, royalty tracking, and release promotion so each project is launched cleanly and professionally.</p>
+      <h2 class="section-title reveal" style="margin-bottom:16px">From Master to Release</h2>
+      <p class="section-desc reveal" style="margin:0 auto">A clear release path &mdash; we handle the label side, DistroKid handles delivery, and marketing partners help the record travel.</p>
     </div>
 
-    <div class="ds-layout reveal">
-      <!-- Far Left: Label Ops -->
-      <div class="ds-agent">
-        <div class="ds-agent-icon"><img src="/br-logo-star.png" alt="BR"></div>
-        <div class="ds-agent-label">Breaking Records</div>
-        <div class="ds-agent-sublabel">Label Ops</div>
+    <div class="how-steps">
+      <div class="how-step reveal">
+        <div class="how-step-num">01</div>
+        <div class="how-step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/></svg></div>
+        <div class="how-step-title">Create &amp; Master</div>
+        <p class="how-step-desc">Write, record, and lock a release-ready master with the artist and production team.</p>
       </div>
+      <div class="how-step reveal rd1">
+        <div class="how-step-num">02</div>
+        <div class="how-step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></div>
+        <div class="how-step-title">Prep the Release</div>
+        <p class="how-step-desc">Artwork, metadata, credits, and timing get checked so the rollout is clean.</p>
+      </div>
+      <div class="how-step reveal rd2">
+        <div class="how-step-num">03</div>
+        <div class="how-step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="how-step-title">DistroKid Delivery</div>
+        <p class="how-step-desc">We send the release through DistroKid to Spotify, Apple Music, YouTube, Amazon, and more.</p>
+      </div>
+      <div class="how-step reveal rd3">
+        <div class="how-step-num">04</div>
+        <div class="how-step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="how-step-title">Partner Campaigns</div>
+        <p class="how-step-desc">Marketing partners support pitching, content, and social push around the release date.</p>
+      </div>
+    </div>
 
-      <!-- Center: Connection lines + Data Sources + Connection lines -->
-      <div class="ds-center">
-        <div class="ds-lines-and-sources">
-          <div class="ds-connect-lines-left">
-            <div class="ds-connect-line" style="width:32px"></div>
-            <div class="ds-connect-line" style="width:24px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:36px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:28px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:20px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:32px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:24px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:36px;margin-top:4px"></div>
-            <div class="ds-connect-line" style="width:28px;margin-top:4px"></div>
-          </div>
-          <div class="ds-sources-grid" id="dsSourcesGrid">
-            <div class="ds-source-card" data-ds="0">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
-              <div><div class="ds-source-name">DistroKid</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="1">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5-2 4-2 4 2 4 2"/><path d="M7 12s2-3 5-3 5 3 5 3"/></svg></div>
-              <div><div class="ds-source-name">Spotify</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="2">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="18" r="4"/><path d="M16 18V2"/></svg></div>
-              <div><div class="ds-source-name">Apple Music</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="3">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></div>
-              <div><div class="ds-source-name">YouTube</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="4">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div>
-              <div><div class="ds-source-name">Amazon</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="5">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-              <div><div class="ds-source-name">ASCAP</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="6">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-              <div><div class="ds-source-name">Songtrust</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="7">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg></div>
-              <div><div class="ds-source-name">Instagram</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-            <div class="ds-source-card" data-ds="8">
-              <div class="ds-source-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></div>
-              <div><div class="ds-source-name">TikTok</div><div class="ds-source-status">Pending...</div></div>
-            </div>
-          </div>
-          <div class="ds-connect-lines-right">
-            <div class="ds-connect-line-r" style="width:28px"></div>
-            <div class="ds-connect-line-r" style="width:36px;margin-top:4px"></div>
-            <div class="ds-connect-line-r" style="width:24px;margin-top:4px"></div>
-            <div class="ds-connect-line-r" style="width:32px;margin-top:4px"></div>
-            <div class="ds-connect-line-r" style="width:20px;margin-top:4px"></div>
-            <div class="ds-connect-line-r" style="width:36px;margin-top:4px"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Far Right: Release Status Animation -->
-      <div class="ds-right">
-        <div class="release-status" id="releaseStatus">
-          <div class="release-status-header">
-            <div class="release-status-art">&#9835;</div>
-            <div>
-              <div class="release-status-title">HASEEN</div>
-              <div class="release-status-artist">Sheroz &middot; Single &middot; 2026</div>
-            </div>
-          </div>
-          <div class="release-status-progress"><div class="release-status-bar" id="progressBar"></div></div>
-          <div class="status-steps">
-            <div class="status-step" data-step="0"><div class="status-step-dot"></div><div class="status-step-text">Uploading master file</div><div class="status-step-time"></div></div>
-            <div class="status-step" data-step="1"><div class="status-step-dot"></div><div class="status-step-text">Distributing to all platforms</div><div class="status-step-time"></div></div>
-            <div class="status-step" data-step="2"><div class="status-step-dot"></div><div class="status-step-text">Registering publishing rights</div><div class="status-step-time"></div></div>
-            <div class="status-step" data-step="3"><div class="status-step-dot"></div><div class="status-step-text">Configuring royalty splits</div><div class="status-step-time"></div></div>
-            <div class="status-step" data-step="4"><div class="status-step-dot"></div><div class="status-step-text">Scheduling social media posts</div><div class="status-step-time"></div></div>
-            <div class="status-step" data-step="5"><div class="status-step-dot"></div><div class="status-step-text">Release live on 9 platforms</div><div class="status-step-time"></div></div>
-          </div>
-        </div>
-      </div>
+    <div class="how-platforms reveal">
+      <span class="how-platform">DistroKid</span>
+      <span class="how-platform">Spotify</span>
+      <span class="how-platform">Apple Music</span>
+      <span class="how-platform">YouTube</span>
+      <span class="how-platform">Amazon Music</span>
+      <span class="how-platform">ASCAP</span>
+      <span class="how-platform">Songtrust</span>
     </div>
   </div>
 </section>
-
 <!-- Video Moment: No Mercy -->
 <section class="video-moment">
   <video muted loop playsinline webkit-playsinline preload="none" poster="${RELEASE_POSTERS.noMercy}"><source data-src="${cv('no_mercy_reel_1_1_il5non.mp4', 1280)}" type="video/mp4"></video>
@@ -923,25 +821,24 @@ const LANDING_HTML = `
             <div class="f-genre">Hip-Hop / Punjabi / Urban Pop</div>
           </div>
         </div>
-        <p class="f-bio">Born in Kharian, Punjab. Based in Boston, MA. Sheroz blends West Coast hip-hop, Punjabi poetry, and urban pop. A storyteller unafraid to blur cultural lines &mdash; bridging continents with sincerity and raw emotion.</p>
-        <p class="f-bio">Featured in <strong style="color:var(--white)">Grazia Pakistan</strong>. 500K+ Spotify streams. 2.5M+ plays across platforms.</p>
+        <p class="f-bio">Sheroz (Shehroz Mazhar) is the flagship artist of Breaking Records. Born in Kharian, Punjab and based in Boston, MA, he started making music at 13 and fuses Punjabi-language storytelling with Western pop, hip-hop, and R&amp;B.</p>
+        <p class="f-bio">Key records include <strong style="color:var(--white)">4 AM</strong>, <strong style="color:var(--white)">Dastaan</strong>, <strong style="color:var(--white)">GT Road</strong>, and <strong style="color:var(--white)">Sada Dil</strong>. Live, he opened for Asim Azhar at the Observatory in Santa Clara for an audience of 1,600 &mdash; the largest venue on that North America tour.</p>
         <div class="f-stats">
-          <div><div class="f-stat-num">44.3K</div><div class="f-stat-label">Monthly Listeners</div></div>
-          <div><div class="f-stat-num">2.5M+</div><div class="f-stat-label">Total Plays</div></div>
-          <div><div class="f-stat-num">77K</div><div class="f-stat-label">Instagram</div></div>
-          <div><div class="f-stat-num">15+</div><div class="f-stat-label">Releases</div></div>
+          <div><div class="f-stat-num">141K</div><div class="f-stat-label">Monthly Listeners</div></div>
+          <div><div class="f-stat-num">3.6M+</div><div class="f-stat-label">Total Plays</div></div>
+          <div><div class="f-stat-num">83K+</div><div class="f-stat-label">Instagram</div></div>
+          <div><div class="f-stat-num">235K</div><div class="f-stat-label">YouTube Subs</div></div>
         </div>
       </div>
       <div class="featured-releases reveal rd1">
         <div class="release-row"><div class="r-num">01</div><div class="r-info"><div class="r-name">HASEEN</div><div class="r-meta">Latest Release</div></div><div class="r-year">2026</div></div>
-        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">4 AM</div><div class="r-meta">New Release</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">4 AM</div><div class="r-meta">Single &amp; Video</div></div><div class="r-year">2026</div></div>
         <div class="release-row"><div class="r-num">03</div><div class="r-info"><div class="r-name">Sada Dil</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
         <div class="release-row"><div class="r-num">04</div><div class="r-info"><div class="r-name">No Mercy</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
         <div class="release-row"><div class="r-num">05</div><div class="r-info"><div class="r-name">GT Road</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
         <div class="release-row"><div class="r-num">06</div><div class="r-info"><div class="r-name">Dastaan</div><div class="r-meta">Single &middot; Featured in Grazia</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Gangsta Luv</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
-        <div class="release-row"><div class="r-num">08</div><div class="r-info"><div class="r-name">Broken Promises</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
-        <div class="release-row"><div class="r-num">09</div><div class="r-info"><div class="r-name">Confess</div><div class="r-meta">Single</div></div><div class="r-year">2024</div></div>
+        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Nach Nach</div><div class="r-meta">Forthcoming</div></div><div class="r-year">Aug 28</div></div>
+        <div class="release-row"><div class="r-num">08</div><div class="r-info"><div class="r-name">Teri Adat</div><div class="r-meta">Forthcoming</div></div><div class="r-year">Sep 25</div></div>
         <a href="https://open.spotify.com/artist/3GVjGMgX0SKJG6A3GwrDnD" target="_blank" class="release-view-all">View All Releases &rarr;</a>
       </div>
     </div>
@@ -1075,12 +972,12 @@ const LANDING_HTML = `
       <div>
         <div class="section-label reveal">Get in Touch</div>
         <h2 class="section-title reveal" style="margin-bottom:24px">Let's Talk</h2>
-        <p class="contact-text reveal">Submit a demo, explore a partnership, or just connect &mdash; we'd love to hear from you.</p>
+        <p class="contact-text reveal">Based in Boston, MA. Submit a demo, explore a partnership, or just connect &mdash; we'd love to hear from you.</p>
         <div class="contact-links reveal">
-          <a href="mailto:izaan@breakingrecords.us" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>izaan@breakingrecords.us</a>
-          <a href="mailto:salman@breakingrecords.us" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>salman@breakingrecords.us</a>
+          <a href="mailto:sal@breakingrecords.us" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>sal@breakingrecords.us</a>
+          <a href="mailto:shahid@breakingrecords.us" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>shahid@breakingrecords.us</a>
           <a href="https://www.instagram.com/sherozofficial/" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>@sherozofficial</a>
-          <a href="https://www.tiktok.com/@sherozofficiall" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>@sherozofficiall</a>
+          <a href="https://www.tiktok.com/@sherozofficial" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>@sherozofficial</a>
           <a href="https://youtube.com/@sherozglobal" target="_blank" class="contact-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>@sherozglobal</a>
         </div>
       </div>
@@ -1299,9 +1196,9 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
     e.preventDefault()
     const email = (container.querySelector('#loginEmail') as HTMLInputElement).value
     const pass = (container.querySelector('#loginPassword') as HTMLInputElement).value
-    if (email === 'izaan@breakingrecords.us' && pass === 'admin') {
+    if (email === 'sal@breakingrecords.us' && pass === 'admin') {
       loginError?.classList.remove('show')
-      const user = JSON.stringify({ id: '1', name: 'Izaan Ali', email, role: 'Admin' })
+      const user = JSON.stringify({ id: '1', name: 'Sal', email, role: 'Admin' })
       localStorage.setItem('br_user', user)
       loginOverlay?.classList.remove('open')
       document.body.style.overflow = ''
@@ -1311,81 +1208,7 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
     }
   })
 
-  // Data Sources + Release Status Pipeline Animation
-  const pipelineSection = container.querySelector('#pipeline') as HTMLElement
-  let pipelineStarted = false
-  if (pipelineSection) {
-    const pipelineObs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting && !pipelineStarted) {
-          pipelineStarted = true
-          runPipeline(container)
-        }
-      })
-    }, { threshold: 0.2 })
-    pipelineObs.observe(pipelineSection)
-    cleanups.push(() => pipelineObs.disconnect())
-  }
-
   return () => { cleanups.forEach(fn => fn()) }
-}
-
-function runPipeline(container: HTMLElement) {
-  const sources = container.querySelectorAll('.ds-source-card')
-  const statusSteps = container.querySelectorAll('.status-step')
-  const progressBar = container.querySelector('#progressBar') as HTMLElement
-  const platformStatuses = ['Connected', 'Published', 'Published', 'Published', 'Published', 'Registered', 'Configured', 'Scheduled', 'Scheduled']
-  const stepTimes = ['Just now', '2s ago', '5s ago', '8s ago', '10s ago', '']
-
-  function reset() {
-    sources.forEach(s => {
-      s.classList.remove('active')
-      const status = s.querySelector('.ds-source-status')
-      if (status) status.textContent = 'Pending...'
-    })
-    statusSteps.forEach(s => {
-      s.classList.remove('active')
-      const dot = s.querySelector('.status-step-dot')
-      const time = s.querySelector('.status-step-time')
-      if (dot) dot.textContent = ''
-      if (time) time.textContent = ''
-    })
-    if (progressBar) progressBar.style.width = '0%'
-  }
-
-  function animate() {
-    reset()
-    let delay = 0
-
-    // Animate data source cards
-    sources.forEach((source, i) => {
-      setTimeout(() => {
-        source.classList.add('active')
-        const status = source.querySelector('.ds-source-status')
-        if (status) status.textContent = platformStatuses[i] || 'Done'
-        if (progressBar) progressBar.style.width = ((i + 1) / sources.length * 60) + '%'
-      }, delay + i * 300)
-    })
-
-    // Animate release status steps
-    const statusDelay = delay + sources.length * 300 + 500
-    statusSteps.forEach((s, i) => {
-      setTimeout(() => {
-        s.classList.add('active')
-        const dot = s.querySelector('.status-step-dot')
-        if (dot) dot.textContent = '\u2713'
-        const time = s.querySelector('.status-step-time')
-        if (stepTimes[i] && time) time.textContent = stepTimes[i]
-        if (progressBar) progressBar.style.width = (60 + (i + 1) / statusSteps.length * 40) + '%'
-      }, statusDelay + i * 500)
-    })
-
-    // Loop
-    const totalTime = statusDelay + statusSteps.length * 500 + 4000
-    setTimeout(animate, totalTime)
-  }
-
-  animate()
 }
 
 export default function Landing() {
