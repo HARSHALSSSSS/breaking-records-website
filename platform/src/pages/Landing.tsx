@@ -95,11 +95,20 @@ const LANDING_CSS = `
   .landing-wrapper .section-glow::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent)}
 
   .landing-wrapper{font-family:'Inter',system-ui,sans-serif;color:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;width:100%;max-width:100vw;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{scroll-behavior:smooth}
   .landing-wrapper img,.landing-wrapper svg{max-width:100%;height:auto}
   .landing-wrapper video{max-width:100%}
   .landing-wrapper ::selection{background:rgba(255,255,255,0.15)}
   .landing-wrapper .container{max-width:1200px;margin:0 auto;width:100%;padding-left:max(var(--page-pad),env(safe-area-inset-left));padding-right:max(var(--page-pad),env(safe-area-inset-right))}
   .landing-wrapper .section{padding:var(--section-y) 0}
+  .landing-wrapper #about,
+  .landing-wrapper #services,
+  .landing-wrapper #pipeline,
+  .landing-wrapper #artist,
+  .landing-wrapper #contact,
+  .landing-wrapper #release-strip{
+    scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 16px)
+  }
 
   /* ─── Glass ─── */
   .landing-wrapper .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);border:1px solid var(--gborder);border-radius:20px}
@@ -617,8 +626,8 @@ const LANDING_HTML = `
     <div class="hero-ai-tag"><span class="ai-dot"></span> Independent Record Label</div>
     <p class="hero-sub">An independent label built around culture-crossing artists who deliver honest music and lasting careers.</p>
     <div class="hero-cta-row">
-      <button class="btn-white" onclick="document.getElementById('artist').scrollIntoView({behavior:'smooth'})">Meet the Roster</button>
-      <button class="btn-glass" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Learn More</button>
+      <button class="btn-white" data-scroll-to="artist">Meet the Roster</button>
+      <button class="btn-glass" data-scroll-to="about">Learn More</button>
     </div>
   </div>
 </section>
@@ -1135,18 +1144,73 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
   const closeOverlay = () => { overlay?.classList.remove('open'); document.body.style.overflow = '' }
   menuBtn?.addEventListener('click', () => { overlay?.classList.add('open'); document.body.style.overflow = 'hidden' })
   closeBtn?.addEventListener('click', closeOverlay)
-  overlay?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeOverlay))
+
+  const getNavOffset = () => {
+    const nav = container.querySelector('#mainNav') as HTMLElement | null
+    const navHeight = nav?.getBoundingClientRect().height || 72
+    return navHeight + 16
+  }
+
+  const revealSection = (section: HTMLElement) => {
+    section.classList.add('section-color', 'visible')
+    section.querySelectorAll('.reveal, .scale-in, .slide-left, .slide-right, .blur-in').forEach(el => {
+      el.classList.add('visible')
+    })
+  }
+
+  const scrollToSection = (id: string) => {
+    const target = container.querySelector(`#${CSS.escape(id)}`) as HTMLElement | null
+    if (!target) return
+
+    closeOverlay()
+    document.body.style.overflow = ''
+    revealSection(target)
+
+    const top = target.getBoundingClientRect().top + window.scrollY - getNavOffset()
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+
+    // Keep URL in sync without a jarring native jump
+    if (history.replaceState) {
+      history.replaceState(null, '', `#${id}`)
+    }
+  }
+
+  const onNavClick = (e: Event) => {
+    const link = e.currentTarget as HTMLAnchorElement
+    const href = link.getAttribute('href') || ''
+    if (!href.startsWith('#') || href === '#') return
+    e.preventDefault()
+    const id = href.slice(1)
+    // Allow overlay close animation to finish before scrolling on mobile
+    const delay = overlay?.classList.contains('open') ? 120 : 0
+    closeOverlay()
+    window.setTimeout(() => scrollToSection(id), delay)
+  }
+
+  container.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', onNavClick)
+  })
+  container.querySelectorAll('[data-scroll-to]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = (btn as HTMLElement).getAttribute('data-scroll-to')
+      if (id) scrollToSection(id)
+    })
+  })
+  cleanups.push(() => {
+    container.querySelectorAll('a[href^="#"]').forEach(a => a.removeEventListener('click', onNavClick))
+  })
+
   // Scroll reveal
   const obs = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target) } })
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' })
+  }, { threshold: 0.08, rootMargin: '0px 0px -10% 0px' })
   container.querySelectorAll('.reveal').forEach(el => obs.observe(el))
   cleanups.push(() => obs.disconnect())
 
   // Video moment caption reveal
   const vmObs = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); vmObs.unobserve(e.target) } })
-  }, { threshold: 0.25 })
+  }, { threshold: 0.2 })
   container.querySelectorAll('.video-moment').forEach(el => vmObs.observe(el))
   cleanups.push(() => vmObs.disconnect())
 
@@ -1163,9 +1227,15 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
         entry.target.classList.add('section-color')
       }
     })
-  }, { threshold: 0.3, rootMargin: '0px 0px -10% 0px' })
+  }, { threshold: 0.25, rootMargin: '0px 0px -10% 0px' })
   container.querySelectorAll('.hero, .video-moment, .new-release-section, .data-sources-section, .about-section, .services-section, .featured-section, .contact-section').forEach(section => colorObs.observe(section))
   cleanups.push(() => colorObs.disconnect())
+
+  // If page opens with a hash, land correctly once
+  if (window.location.hash.length > 1) {
+    const hashId = window.location.hash.slice(1)
+    window.setTimeout(() => scrollToSection(hashId), 50)
+  }
 
   // Contact form
   const contactForm = container.querySelector('#contactForm') as HTMLFormElement
