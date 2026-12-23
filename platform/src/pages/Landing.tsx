@@ -11,31 +11,27 @@ const HERO_VIDEO = {
     'https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_1280,c_limit,f_mp4/Sheroz_-_4AM_TRAILER_1_hthufz.mp4',
 }
 
-/** Compress Cloudinary delivery for smooth, lightweight playback */
-const cv = (publicPath: string, w = 720) =>
-  `https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_${w},c_limit,f_mp4/${publicPath}`
-
 const cp = (publicPath: string, w = 720) =>
   `https://res.cloudinary.com/draxyhehv/video/upload/so_0,q_auto:good,w_${w},c_fill,f_jpg/${publicPath}`
 
+/** Muted preview: first seconds only, no audio track. Keeps downloads and decoding small. */
+const clip = (publicPath: string, w: number, seconds: number) =>
+  `https://res.cloudinary.com/draxyhehv/video/upload/q_auto:eco,w_${w},c_limit,du_${seconds},ac_none,f_mp4/${publicPath}`
+
 const RELEASE_REELS = {
-  haseen: cv('Haseen_REEL_Cut_2_online-video-cutter.com_1_iur6fb.mp4', 640),
-  fourAm: cv('4AM_Reel_1_Center_Crop_online-video-cutter.com_m7klbq.mp4', 640),
-  gtRoad: cv('REEL_2_-_upscaled_1_1_eruar5.mp4', 640),
-  brokenPromises: cv('Out_Now_Reel_1_1_1_cho0lv.mp4', 640),
-  mission: cv('GHOUR_ikn4km.mp4', 640),
-  sadaDil: cv('SaDa_Dil_reel_2_xamsjv.mp4', 640),
-  noMercy: cv('no_mercy_reel_2_1_tn37de.mp4', 640),
+  haseen: clip('Haseen_REEL_Cut_2_online-video-cutter.com_1_iur6fb.mp4', 640, 15),
+  fourAm: clip('4AM_Reel_1_Center_Crop_online-video-cutter.com_m7klbq.mp4', 640, 15),
 }
+
+/** Teri Aadat: self-hosted, web-encoded from the 1080x1920 masters (see public/reels) */
+const TERI_AADAT = [
+  { src: '/reels/teri-aadat-1.mp4', poster: '/reels/teri-aadat-1.jpg' },
+  { src: '/reels/teri-aadat-2.mp4', poster: '/reels/teri-aadat-2.jpg' },
+]
 
 const RELEASE_POSTERS = {
   haseen: cp('Haseen_REEL_Cut_2_online-video-cutter.com_1_iur6fb', 640),
   fourAm: cp('4AM_Reel_1_Center_Crop_online-video-cutter.com_m7klbq', 640),
-  gtRoad: cp('REEL_2_-_upscaled_1_1_eruar5', 640),
-  brokenPromises: cp('Out_Now_Reel_1_1_1_cho0lv', 640),
-  mission: cp('GHOUR_ikn4km', 640),
-  sadaDil: cp('SaDa_Dil_reel_2_xamsjv', 640),
-  noMercy: cp('no_mercy_reel_2_1_tn37de', 640),
 }
 
 function renderReleaseVideo(src: string, variantClass: string, poster = '') {
@@ -54,6 +50,57 @@ function renderReleaseVideo(src: string, variantClass: string, poster = '') {
     </video>
   `
 }
+
+const mini = (title: string, file: string) => ({
+  title,
+  src: clip(`${file}.mp4`, 360, 10),
+  poster: cp(file, 360),
+})
+
+const STRIP_RELEASES = [
+  { title: 'Teri Aadat', src: '/reels/teri-aadat-mini.mp4', poster: '/reels/teri-aadat-mini.jpg' },
+  mini('HASEEN', 'Haseen_REEL_Cut_2_online-video-cutter.com_1_iur6fb'),
+  mini('4 AM', '4AM_Reel_1_Center_Crop_online-video-cutter.com_m7klbq'),
+  mini('GT Road', 'REEL_2_-_upscaled_1_1_eruar5'),
+  mini('Broken Promises', 'Out_Now_Reel_1_1_1_cho0lv'),
+  mini('Mission', 'GHOUR_ikn4km'),
+  mini('Sada Dil', 'SaDa_Dil_reel_2_xamsjv'),
+  mini('No Mercy', 'no_mercy_reel_2_1_tn37de'),
+]
+
+const stripCards = STRIP_RELEASES.map(
+  r => `
+            <div class="release-card-mini">
+              <div class="release-card-mini-video">${renderReleaseVideo(r.src, '', r.poster)}</div>
+              <div class="release-card-mini-overlay"></div>
+              <div class="release-card-mini-content">
+                <div class="release-card-mini-title">${r.title}</div>
+              </div>
+            </div>`,
+).join('')
+
+const teriAadatCards = TERI_AADAT.map(
+  (reel, i) => `
+      <article class="new-release-card new-release-card--reel reveal rd${i + 1}">
+        <div class="release-video-layer">
+          ${renderReleaseVideo(reel.src, '', reel.poster)}
+        </div>
+        <div class="new-release-card-body">
+          <div class="new-release-card-top">
+            <div class="new-release-index">0${i + 1}</div>
+            <div class="new-release-badge"><span class="new-release-badge-dot"></span>Out Now</div>
+          </div>
+          <div class="new-release-card-foot">
+            <div class="new-release-card-caption">
+              <div class="new-release-label">Reel 0${i + 1}</div>
+              <div class="new-release-song">Teri Aadat</div>
+              <div class="new-release-card-meta">Sheroz <span>&middot;</span> 2026</div>
+            </div>
+            <button type="button" class="reel-sound" data-reel-sound aria-pressed="false" aria-label="Play sound, Teri Aadat reel ${i + 1}">Sound on</button>
+          </div>
+        </div>
+      </article>`,
+).join('')
 
 const LANDING_CSS = `
   .landing-wrapper *,.landing-wrapper *::before,.landing-wrapper *::after{margin:0;padding:0;box-sizing:border-box}
@@ -111,14 +158,14 @@ const LANDING_CSS = `
   }
 
   /* ─── Glass ─── */
-  .landing-wrapper .glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);border:1px solid var(--gborder);border-radius:20px}
-  .landing-wrapper .glass-strong{background:var(--gstrong);backdrop-filter:blur(32px) saturate(1.3);-webkit-backdrop-filter:blur(32px) saturate(1.3);border:1px solid rgba(255,255,255,0.1);border-radius:20px}
+  .landing-wrapper .glass{background:var(--glass);border:1px solid var(--gborder);border-radius:20px}
+  .landing-wrapper .glass-strong{background:var(--gstrong);border:1px solid rgba(255,255,255,0.1);border-radius:20px}
 
   /* ─── Nav ─── */
   .landing-wrapper nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:env(safe-area-inset-top,0) max(var(--page-pad),env(safe-area-inset-right)) 0 max(var(--page-pad),env(safe-area-inset-left));transition:all 0.4s}
   .landing-wrapper .nav-inner{display:flex;align-items:center;justify-content:space-between;height:var(--nav-h);border-bottom:1px solid transparent;transition:border-color 0.4s}
   .landing-wrapper .nav-scrolled .nav-inner{border-bottom-color:var(--gborder)}
-  .landing-wrapper .nav-scrolled{background:rgba(0,0,0,0.85);backdrop-filter:blur(24px)}
+  .landing-wrapper .nav-scrolled{background:rgba(0,0,0,0.94);}
   .landing-wrapper .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
   .landing-wrapper .nav-logo img{height:28px;width:28px;object-fit:contain;filter:invert(1)}
   .landing-wrapper .nav-logo span{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:3px;text-transform:uppercase}
@@ -148,7 +195,7 @@ const LANDING_CSS = `
   .landing-wrapper .featured-section.section-color .featured-bg video{filter:brightness(0.2) contrast(1.15) saturate(1.1)}
 
   /* Overlay menu */
-  .landing-wrapper .overlay-menu{position:fixed;inset:0;background:rgba(0,0,0,0.97);backdrop-filter:blur(40px);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity 0.4s}
+  .landing-wrapper .overlay-menu{position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity 0.4s}
   .landing-wrapper .overlay-menu.open{opacity:1;pointer-events:all}
   .landing-wrapper .overlay-menu a{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,56px);font-weight:600;color:var(--g500);text-decoration:none;text-transform:uppercase;letter-spacing:2px;transition:color 0.3s}
   .landing-wrapper .overlay-menu a:hover{color:var(--white)}
@@ -166,7 +213,7 @@ const LANDING_CSS = `
   .landing-wrapper .hero-video-bg video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center center;filter:grayscale(1) brightness(0.4) contrast(1.1);transform:translateZ(0) scale(1.01);backface-visibility:hidden;opacity:0;transition:opacity 0.5s ease,filter 1.2s cubic-bezier(0.25,0.46,0.45,0.94)}
   .landing-wrapper .hero-video-bg.is-ready video{opacity:1}
   .landing-wrapper .hero-glass-grid{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:1.3fr 0.7fr 1fr;grid-template-rows:1.2fr 0.8fr;gap:1px}
-  .landing-wrapper .hero-glass-cell{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.03);backdrop-filter:blur(6px) saturate(1.15);-webkit-backdrop-filter:blur(6px) saturate(1.15);transition:background 0.5s ease,border-color 0.5s ease}
+  .landing-wrapper .hero-glass-cell{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.03);transition:background 0.5s ease,border-color 0.5s ease}
   .landing-wrapper .hero-glass-cell:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
   .landing-wrapper .hero-content{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none}
   .landing-wrapper .hero-content>*{pointer-events:auto}
@@ -176,14 +223,14 @@ const LANDING_CSS = `
   .landing-wrapper .hero-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(52px,11vw,140px);font-weight:700;text-transform:uppercase;line-height:0.9;letter-spacing:-2px}
   .landing-wrapper .hero-title-line{display:block}
   .landing-wrapper .hero-title-outline{-webkit-text-stroke:1.5px rgba(255,255,255,0.9);color:transparent}
-  .landing-wrapper .hero-ai-tag{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:8px 20px;border-radius:100px;background:rgba(255,255,255,0.06);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.6)}
+  .landing-wrapper .hero-ai-tag{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:8px 20px;border-radius:100px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.6)}
   .landing-wrapper .hero-ai-tag .ai-dot{width:6px;height:6px;border-radius:50%;background:var(--white);animation:aiPulse 2s ease-in-out infinite}
   @keyframes aiPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.8)}}
   .landing-wrapper .hero-sub{font-size:15px;color:rgba(255,255,255,0.4);margin-top:20px;max-width:min(460px,100%);line-height:1.8}
   .landing-wrapper .hero-cta-row{display:flex;gap:16px;margin-top:28px;flex-wrap:wrap;justify-content:center}
   .landing-wrapper .btn-white{background:var(--white);color:var(--black);border:none;padding:14px 36px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s}
   .landing-wrapper .btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,255,255,0.15)}
-  .landing-wrapper .btn-glass{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);color:var(--white);border:1px solid rgba(255,255,255,0.12);padding:14px 36px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s}
+  .landing-wrapper .btn-glass{background:rgba(255,255,255,0.08);color:var(--white);border:1px solid rgba(255,255,255,0.12);padding:14px 36px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border-radius:100px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s}
   .landing-wrapper .btn-glass:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.25);transform:translateY(-2px)}
 
   /* ─── Section Base ─── */
@@ -195,14 +242,17 @@ const LANDING_CSS = `
   /* ─── Video Moment ─── */
   .landing-wrapper .video-moment{position:relative;height:80vh;min-height:500px;overflow:hidden}
   .landing-wrapper .video-moment video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.42) contrast(1.08);transform:translateZ(0)}
+  .landing-wrapper .video-moment.video-moment--feature video{filter:brightness(0.8)}
+  .landing-wrapper .video-moment--feature .video-moment-badge{color:#fff;background:rgba(12,12,14,0.72)}
+  .landing-wrapper .vmc-link{display:inline-block;margin-top:10px;padding:6px 0;font-size:13px;font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:4px}
   .landing-wrapper .video-moment-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1),rgba(0,0,0,0.6))}
   .landing-wrapper .video-moment-caption{position:absolute;bottom:32px;left:32px;right:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;z-index:2;opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
   .landing-wrapper .video-moment.visible .video-moment-caption{opacity:1;transform:translateY(0)}
-  .landing-wrapper .video-moment-caption-glass{background:rgba(255,255,255,0.06);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px 28px;max-width:480px}
+  .landing-wrapper .video-moment-caption-glass{background:rgba(12,12,14,0.72);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px 28px;max-width:480px}
   .landing-wrapper .vmc-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
   .landing-wrapper .vmc-meta{font-size:12px;color:var(--g400);font-weight:500}
   .landing-wrapper .vmc-desc{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-top:8px}
-  .landing-wrapper .video-moment-badge{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:var(--g500);padding:10px 18px;border:1px solid rgba(255,255,255,0.1);border-radius:100px;background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);white-space:nowrap;flex-shrink:0}
+  .landing-wrapper .video-moment-badge{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:var(--g500);padding:10px 18px;border:1px solid rgba(255,255,255,0.1);border-radius:100px;background:rgba(255,255,255,0.04);white-space:nowrap;flex-shrink:0}
 
   /* ─── Data Sources Section (replaces AI Banner + Pipeline top) ─── */
   /* ─── New Release Spotlight ─── */
@@ -228,7 +278,7 @@ const LANDING_CSS = `
   .landing-wrapper .new-release-card-body{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:20px 20px 22px}
   .landing-wrapper .new-release-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .landing-wrapper .new-release-index{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:2px;color:rgba(255,255,255,0.55)}
-  .landing-wrapper .new-release-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.14);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:rgba(255,255,255,0.9)}
+  .landing-wrapper .new-release-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.14);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:rgba(255,255,255,0.9)}
   .landing-wrapper .new-release-badge-dot{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,0.12);animation:aiPulse 2s ease-in-out infinite}
   .landing-wrapper .new-release-card-caption{display:flex;flex-direction:column;gap:8px;margin-top:auto}
   .landing-wrapper .new-release-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,0.55)}
@@ -236,12 +286,29 @@ const LANDING_CSS = `
   .landing-wrapper .new-release-card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.62)}
   .landing-wrapper .new-release-card-meta span{opacity:0.45}
   .landing-wrapper .new-release-card--primary .new-release-song,.landing-wrapper .new-release-card--secondary .new-release-song{max-width:none;font-size:clamp(32px,4vw,48px)}
+  .landing-wrapper .new-release-headline{font-family:'Space Grotesk',sans-serif;font-size:clamp(48px,9vw,112px);font-weight:700;text-transform:uppercase;letter-spacing:-0.04em;line-height:0.92;color:var(--white)}
+  .landing-wrapper .new-release-links{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .landing-wrapper .new-release-links a{text-decoration:none}
+  .landing-wrapper .new-release-layout--reels,.landing-wrapper .new-release-layout--more{max-width:780px}
+  .landing-wrapper .new-release-layout--more .new-release-card{max-height:none}
+  .landing-wrapper .new-release-card--reel{aspect-ratio:9/16;max-height:none}
+  .landing-wrapper .new-release-card--reel .release-video-layer video{filter:none}
+  .landing-wrapper .new-release-card--reel:hover .release-video-layer video{filter:none}
+  .landing-wrapper .new-release-card--reel::before{background:linear-gradient(180deg,rgba(0,0,0,0.5) 0%,rgba(0,0,0,0.05) 22%,rgba(0,0,0,0.12) 50%,rgba(0,0,0,0.85) 100%)}
+  .landing-wrapper .new-release-card--reel .new-release-badge{background:rgba(10,10,12,0.72)}
+  .landing-wrapper .new-release-card--reel .new-release-index{color:#fff}
+  .landing-wrapper .new-release-card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .landing-wrapper .reel-sound{flex-shrink:0;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(10,10,12,0.72);color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer;transition:background 0.25s ease,color 0.25s ease}
+  .landing-wrapper .reel-sound:hover,.landing-wrapper .reel-sound[aria-pressed="true"]{background:#fff;color:#000}
+  .landing-wrapper .reel-sound:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .landing-wrapper .new-release-more{text-align:center;margin:clamp(48px,6vw,72px) 0 24px;font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--g400)}
+  .landing-wrapper .release-strip-track.is-offscreen{animation-play-state:paused}
   .landing-wrapper .data-sources-section{padding:var(--section-y) 0;position:relative;overflow:hidden}
   .landing-wrapper .data-sources-section .container{position:relative;z-index:2}
   .landing-wrapper .how-head{text-align:center;max-width:640px;margin:0 auto 56px}
   .landing-wrapper .how-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative}
   .landing-wrapper .how-steps::before{content:'';position:absolute;top:36px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.18),transparent);pointer-events:none}
-  .landing-wrapper .how-step{position:relative;z-index:1;padding:28px 22px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:border-color 0.35s ease,transform 0.35s ease,background 0.35s ease}
+  .landing-wrapper .how-step{position:relative;z-index:1;padding:28px 22px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);transition:border-color 0.35s ease,transform 0.35s ease,background 0.35s ease}
   .landing-wrapper .how-step:hover{border-color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.05);transform:translateY(-4px)}
   .landing-wrapper .how-step-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:2px;color:rgba(255,255,255,0.45);margin-bottom:18px}
   .landing-wrapper .how-step-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);margin-bottom:20px;color:var(--white)}
@@ -349,14 +416,14 @@ const LANDING_CSS = `
 
 
   /* ─── Contact ─── */
-  .landing-wrapper .contact-section{position:relative;overflow:hidden;padding:var(--section-y) 0;background:rgba(245,245,245,0.92);backdrop-filter:blur(60px) saturate(1.4);-webkit-backdrop-filter:blur(60px) saturate(1.4);border-top:1px solid rgba(255,255,255,0.4);border-bottom:1px solid rgba(255,255,255,0.4)}
+  .landing-wrapper .contact-section{position:relative;overflow:hidden;padding:var(--section-y) 0;background:rgba(245,245,245,0.92);border-top:1px solid rgba(255,255,255,0.4);border-bottom:1px solid rgba(255,255,255,0.4)}
   .landing-wrapper .contact-section .section-label{color:#999}
   .landing-wrapper .contact-section .section-title{color:#111}
   .landing-wrapper .contact-section .contact-text{color:#555}
   .landing-wrapper .contact-section .contact-link{color:#333}
   .landing-wrapper .contact-section .contact-link:hover{color:#000}
   .landing-wrapper .contact-section .contact-link svg{color:#888}
-  .landing-wrapper .contact-section .contact-form-card{background:rgba(255,255,255,0.6);backdrop-filter:blur(20px);border:1px solid rgba(0,0,0,0.06);border-radius:20px}
+  .landing-wrapper .contact-section .contact-form-card{background:rgba(255,255,255,0.6);border:1px solid rgba(0,0,0,0.06);border-radius:20px}
   .landing-wrapper .contact-section .form-input,.landing-wrapper .contact-section .form-textarea{background:rgba(255,255,255,0.8);border-color:rgba(0,0,0,0.08);color:#111}
   .landing-wrapper .contact-section .form-input:focus,.landing-wrapper .contact-section .form-textarea:focus{border-color:rgba(0,0,0,0.2);background:#fff}
   .landing-wrapper .contact-section .form-input::placeholder,.landing-wrapper .contact-section .form-textarea::placeholder{color:#aaa}
@@ -381,7 +448,7 @@ const LANDING_CSS = `
   .landing-wrapper .form-submit:hover{background:var(--g200);transform:translateY(-1px)}
 
   /* ─── Footer: Glassmorphic with animated blob ─── */
-  .landing-wrapper footer{position:relative;overflow:hidden;border-top:1px solid var(--gborder);padding:48px max(var(--page-pad),env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom,0)) max(var(--page-pad),env(safe-area-inset-left));text-align:center;background:rgba(255,255,255,0.02);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px)}
+  .landing-wrapper footer{position:relative;overflow:hidden;border-top:1px solid var(--gborder);padding:48px max(var(--page-pad),env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom,0)) max(var(--page-pad),env(safe-area-inset-left));text-align:center;background:rgba(255,255,255,0.02);}
   .landing-wrapper .footer-blob-container{position:absolute;inset:0;z-index:0;overflow:hidden}
   .landing-wrapper .footer-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.15}
   .landing-wrapper .footer-blob-1{width:400px;height:400px;background:radial-gradient(circle,rgba(160,160,160,0.6),rgba(100,100,100,0.2),transparent);top:-100px;left:-50px;animation:blobMove1 12s ease-in-out infinite}
@@ -400,9 +467,9 @@ const LANDING_CSS = `
   .landing-wrapper .footer-copy{font-size:12px;color:var(--g700)}
 
   /* ─── Login Modal ─── */
-  .landing-wrapper .login-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(20px);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s}
+  .landing-wrapper .login-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s}
   .landing-wrapper .login-overlay.open{opacity:1;pointer-events:all}
-  .landing-wrapper .login-card{width:100%;max-width:400px;padding:40px;border-radius:24px;background:rgba(255,255,255,0.04);backdrop-filter:blur(32px);border:1px solid rgba(255,255,255,0.1);position:relative}
+  .landing-wrapper .login-card{width:100%;max-width:400px;padding:40px;border-radius:24px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);position:relative}
   .landing-wrapper .login-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--g500);font-size:24px;cursor:pointer;line-height:1}
   .landing-wrapper .login-card h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px}
   .landing-wrapper .login-card .login-sub{font-size:13px;color:var(--g500);margin-bottom:28px}
@@ -422,6 +489,9 @@ const LANDING_CSS = `
     .landing-wrapper .about-grid{gap:40px}
     .landing-wrapper .contact-grid{gap:32px}
     .landing-wrapper .video-moment{height:65vh;min-height:400px}
+    .landing-wrapper .video-moment.video-moment--feature{height:76vh;min-height:540px}
+    .landing-wrapper .video-moment--feature video{object-position:36% center}
+    .landing-wrapper .video-moment--haseen video{object-position:58% center}
     .landing-wrapper .video-moment-caption{flex-direction:column;align-items:flex-start}
     .landing-wrapper .video-moment-caption-glass{max-width:100%}
     .landing-wrapper .how-steps{grid-template-columns:1fr 1fr;gap:16px}
@@ -446,7 +516,6 @@ const LANDING_CSS = `
     .landing-wrapper .nav-mobile-btn{display:inline-flex;align-items:center;justify-content:center}
     .landing-wrapper .nav-logo span{font-size:12px;letter-spacing:2px}
     .landing-wrapper .hero-glass-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
-    .landing-wrapper .hero-glass-cell{backdrop-filter:blur(4px) saturate(1.1);-webkit-backdrop-filter:blur(4px) saturate(1.1)}
     .landing-wrapper .hero-content{padding:calc(var(--nav-h) + 16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left));gap:0;width:100%}
     .landing-wrapper .hero-logo-mark{width:52px;height:52px;margin-bottom:18px;flex-shrink:0}
     .landing-wrapper .hero-title{font-size:clamp(40px,12vw,72px);letter-spacing:-1px;overflow-wrap:break-word;word-break:break-word;max-width:100%}
@@ -463,6 +532,7 @@ const LANDING_CSS = `
     .landing-wrapper .new-release-heading-line::before,.landing-wrapper .new-release-heading-line::after{width:24px}
     .landing-wrapper .new-release-sub{letter-spacing:2px;font-size:11px}
     .landing-wrapper .new-release-layout{max-width:100%;gap:16px}
+    .landing-wrapper .new-release-card.new-release-card--reel{aspect-ratio:9/16}
     .landing-wrapper .new-release-copy{padding:24px 20px}
     .landing-wrapper .new-release-title{font-size:clamp(40px,12vw,58px);letter-spacing:-2px}
     .landing-wrapper .new-release-details{grid-template-columns:1fr;gap:10px}
@@ -637,11 +707,19 @@ const LANDING_HTML = `
   <div class="container">
     <div class="new-release-kicker reveal">
       <div class="new-release-heading-line">
-        <div class="new-release-heading">New Released Songs</div>
+        <div class="new-release-heading">New Release</div>
       </div>
+      <h2 class="new-release-headline">Teri Aadat</h2>
       <div class="new-release-sub">Sheroz &middot; Out Now</div>
+      <div class="new-release-links">
+        <a href="https://open.spotify.com/track/0ByETkQxpat7C4xjgOZhnX" target="_blank" rel="noopener" class="btn-white">Listen on Spotify</a>
+        <a href="https://www.youtube.com/watch?v=fcEp4iKtQ1M" target="_blank" rel="noopener" class="btn-glass">Watch on YouTube</a>
+      </div>
     </div>
-    <div class="new-release-layout">
+    <div class="new-release-layout new-release-layout--reels">${teriAadatCards}
+    </div>
+    <div class="new-release-more reveal">More from Sheroz</div>
+    <div class="new-release-layout new-release-layout--more">
       <article class="new-release-card new-release-card--primary reveal rd1">
         <div class="release-video-layer">
           ${renderReleaseVideo(RELEASE_REELS.haseen, '', RELEASE_POSTERS.haseen)}
@@ -649,10 +727,9 @@ const LANDING_HTML = `
         <div class="new-release-card-body">
           <div class="new-release-card-top">
             <div class="new-release-index">01</div>
-            <div class="new-release-badge"><span class="new-release-badge-dot"></span>Out Now</div>
           </div>
           <div class="new-release-card-caption">
-            <div class="new-release-label">Latest Release</div>
+            <div class="new-release-label">Single</div>
             <div class="new-release-song">HASEEN</div>
             <div class="new-release-card-meta">Sheroz <span>&middot;</span> 2026</div>
           </div>
@@ -665,10 +742,9 @@ const LANDING_HTML = `
         <div class="new-release-card-body">
           <div class="new-release-card-top">
             <div class="new-release-index">02</div>
-            <div class="new-release-badge"><span class="new-release-badge-dot"></span>Out Now</div>
           </div>
           <div class="new-release-card-caption">
-            <div class="new-release-label">New Release</div>
+            <div class="new-release-label">Single</div>
             <div class="new-release-song">4 AM</div>
             <div class="new-release-card-meta">Sheroz <span>&middot;</span> 2026</div>
           </div>
@@ -678,15 +754,16 @@ const LANDING_HTML = `
   </div>
 </section>
 
-<!-- Video Moment: GT Road -->
-<section class="video-moment">
-  <video muted loop playsinline webkit-playsinline preload="none" poster="${RELEASE_POSTERS.gtRoad}"><source data-src="${cv('REEL_2_-_upscaled_1_1_eruar5.mp4', 1280)}" type="video/mp4"></video>
+<!-- Video Moment: Teri Aadat -->
+<section class="video-moment video-moment--feature">
+  <video muted loop playsinline webkit-playsinline preload="none" poster="/reels/teri-aadat-feature.jpg"><source data-src="/reels/teri-aadat-feature.mp4" type="video/mp4"></video>
   <div class="video-moment-overlay"></div>
   <div class="video-moment-caption">
     <div class="video-moment-caption-glass">
-      <div class="vmc-title">GT Road</div>
-      <div class="vmc-meta">Sheroz &middot; Official Video &middot; 2025</div>
-      <div class="vmc-desc">A cinematic journey tracing the legendary highway from Lahore to Peshawar &mdash; blending Punjabi heritage with modern hip-hop.</div>
+      <div class="vmc-title">Teri Aadat</div>
+      <div class="vmc-meta">Sheroz &middot; Official Video &middot; 2026</div>
+      <div class="vmc-desc">Directed by Tango. Produced by Jay Trak.</div>
+      <a href="https://www.youtube.com/watch?v=fcEp4iKtQ1M" target="_blank" rel="noopener" class="vmc-link">Watch the official video</a>
     </div>
     <span class="video-moment-badge">Featured Release</span>
   </div>
@@ -796,17 +873,17 @@ const LANDING_HTML = `
     </div>
   </div>
 </section>
-<!-- Video Moment: No Mercy -->
-<section class="video-moment">
-  <video muted loop playsinline webkit-playsinline preload="none" poster="${RELEASE_POSTERS.noMercy}"><source data-src="${cv('no_mercy_reel_1_1_il5non.mp4', 1280)}" type="video/mp4"></video>
+<!-- Video Moment: Haseen -->
+<section class="video-moment video-moment--feature video-moment--haseen">
+  <video muted loop playsinline webkit-playsinline preload="none" poster="/reels/haseen-feature.jpg"><source data-src="/reels/haseen-feature.mp4" type="video/mp4"></video>
   <div class="video-moment-overlay"></div>
   <div class="video-moment-caption">
     <div class="video-moment-caption-glass">
-      <div class="vmc-title">No Mercy</div>
-      <div class="vmc-meta">Sheroz &middot; Single &middot; 2025</div>
-      <div class="vmc-desc">Raw energy meets lyrical precision. A statement track that solidifies Sheroz's place in the South Asian hip-hop movement.</div>
+      <div class="vmc-title">HASEEN</div>
+      <div class="vmc-meta">Sheroz &middot; Official Video &middot; 2026</div>
+      <a href="https://www.youtube.com/watch?v=JOF2A3p4HIY" target="_blank" rel="noopener" class="vmc-link">Watch the official video</a>
     </div>
-    <span class="video-moment-badge">Latest Single</span>
+    <span class="video-moment-badge">Single</span>
   </div>
 </section>
 
@@ -831,7 +908,7 @@ const LANDING_HTML = `
           </div>
         </div>
         <p class="f-bio">Sheroz (Shehroz Mazhar) is the flagship artist of Breaking Records. Born in Kharian, Punjab and based in Boston, MA, he started making music at 13 and fuses Punjabi-language storytelling with Western pop, hip-hop, and R&amp;B.</p>
-        <p class="f-bio">Key records include <strong style="color:var(--white)">4 AM</strong>, <strong style="color:var(--white)">Dastaan</strong>, <strong style="color:var(--white)">GT Road</strong>, and <strong style="color:var(--white)">Sada Dil</strong>. Live, he opened for Asim Azhar at the Observatory in Santa Clara for an audience of 1,600 &mdash; the largest venue on that North America tour.</p>
+        <p class="f-bio">Key records include <strong style="color:var(--white)">Teri Aadat</strong>, <strong style="color:var(--white)">4 AM</strong>, <strong style="color:var(--white)">Dastaan</strong>, <strong style="color:var(--white)">GT Road</strong>, and <strong style="color:var(--white)">Sada Dil</strong>. Live, he opened for Asim Azhar at the Observatory in Santa Clara for an audience of 1,600 &mdash; the largest venue on that North America tour.</p>
         <div class="f-stats">
           <div><div class="f-stat-num">141K</div><div class="f-stat-label">Monthly Listeners</div></div>
           <div><div class="f-stat-num">3.6M+</div><div class="f-stat-label">Total Plays</div></div>
@@ -840,14 +917,13 @@ const LANDING_HTML = `
         </div>
       </div>
       <div class="featured-releases reveal rd1">
-        <div class="release-row"><div class="r-num">01</div><div class="r-info"><div class="r-name">HASEEN</div><div class="r-meta">Latest Release</div></div><div class="r-year">2026</div></div>
-        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">4 AM</div><div class="r-meta">Single &amp; Video</div></div><div class="r-year">2026</div></div>
-        <div class="release-row"><div class="r-num">03</div><div class="r-info"><div class="r-name">Sada Dil</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
-        <div class="release-row"><div class="r-num">04</div><div class="r-info"><div class="r-name">No Mercy</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">05</div><div class="r-info"><div class="r-name">GT Road</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">06</div><div class="r-info"><div class="r-name">Dastaan</div><div class="r-meta">Single &middot; Featured in Grazia</div></div><div class="r-year">2025</div></div>
-        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Nach Nach</div><div class="r-meta">Forthcoming</div></div><div class="r-year">Aug 28</div></div>
-        <div class="release-row"><div class="r-num">08</div><div class="r-info"><div class="r-name">Teri Adat</div><div class="r-meta">Forthcoming</div></div><div class="r-year">Sep 25</div></div>
+        <div class="release-row"><div class="r-num">01</div><div class="r-info"><div class="r-name">Teri Aadat</div><div class="r-meta">Latest Release</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">02</div><div class="r-info"><div class="r-name">HASEEN</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">03</div><div class="r-info"><div class="r-name">4 AM</div><div class="r-meta">Single &amp; Video</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">04</div><div class="r-info"><div class="r-name">Sada Dil</div><div class="r-meta">Single</div></div><div class="r-year">2026</div></div>
+        <div class="release-row"><div class="r-num">05</div><div class="r-info"><div class="r-name">No Mercy</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">06</div><div class="r-info"><div class="r-name">GT Road</div><div class="r-meta">Single</div></div><div class="r-year">2025</div></div>
+        <div class="release-row"><div class="r-num">07</div><div class="r-info"><div class="r-name">Dastaan</div><div class="r-meta">Single &middot; Featured in Grazia</div></div><div class="r-year">2025</div></div>
         <a href="https://open.spotify.com/artist/3GVjGMgX0SKJG6A3GwrDnD" target="_blank" class="release-view-all">View All Releases &rarr;</a>
       </div>
     </div>
@@ -867,105 +943,7 @@ const LANDING_HTML = `
           <div class="release-strip-sub">Scrolling release cards</div>
         </div>
         <div class="release-strip-viewport">
-          <div class="release-strip-track">
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.haseen, '', RELEASE_POSTERS.haseen)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">HASEEN</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.fourAm, '', RELEASE_POSTERS.fourAm)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">4 AM</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.gtRoad, '', RELEASE_POSTERS.gtRoad)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">GT Road</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.brokenPromises, '', RELEASE_POSTERS.brokenPromises)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">Broken Promises</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.mission, '', RELEASE_POSTERS.mission)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">Mission</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.sadaDil, '', RELEASE_POSTERS.sadaDil)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">Sada Dil</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.noMercy, '', RELEASE_POSTERS.noMercy)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">No Mercy</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.haseen, '', RELEASE_POSTERS.haseen)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">HASEEN</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.fourAm, '', RELEASE_POSTERS.fourAm)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">4 AM</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.gtRoad, '', RELEASE_POSTERS.gtRoad)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">GT Road</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.brokenPromises, '', RELEASE_POSTERS.brokenPromises)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">Broken Promises</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.mission, '', RELEASE_POSTERS.mission)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">Mission</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.sadaDil, '', RELEASE_POSTERS.sadaDil)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">Sada Dil</div>
-              </div>
-            </div>
-            <div class="release-card-mini">
-              <div class="release-card-mini-video">${renderReleaseVideo(RELEASE_REELS.noMercy, '', RELEASE_POSTERS.noMercy)}</div>
-              <div class="release-card-mini-overlay"></div>
-              <div class="release-card-mini-content">
-                <div class="release-card-mini-title">No Mercy</div>
-              </div>
-            </div>
+          <div class="release-strip-track">${stripCards}${stripCards}
           </div>
         </div>
       </div>
@@ -1105,32 +1083,85 @@ function initLandingScripts(container: HTMLElement, navigate: (path: string) => 
     video.setAttribute('webkit-playsinline', '')
   })
 
+  const visibleVideos = new Set<HTMLVideoElement>()
+
+  const setSound = (video: HTMLVideoElement, on: boolean) => {
+    const btn = video.closest('.new-release-card')?.querySelector('[data-reel-sound]')
+    if (!btn) return
+    video.muted = !on
+    btn.setAttribute('aria-pressed', String(on))
+    btn.textContent = on ? 'Mute' : 'Sound on'
+  }
+
+  // Start buffering the larger videos shortly before they scroll into view
+  const bufferObs = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        const video = entry.target as HTMLVideoElement
+        video.preload = 'auto'
+        hydrateVideoSource(video)
+        bufferObs.unobserve(video)
+      })
+    },
+    { rootMargin: '400px 0px' },
+  )
+  managedVideos.filter(v => !v.closest('.release-strip-track')).forEach(v => bufferObs.observe(v))
+  cleanups.push(() => bufferObs.disconnect())
+
   const playbackObs = new IntersectionObserver(
     entries => {
       entries.forEach(entry => {
         const video = entry.target as HTMLVideoElement
         if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+          visibleVideos.add(video)
           hydrateVideoSource(video)
           ensurePlaying(video)
         } else {
+          visibleVideos.delete(video)
           if (!video.paused) video.pause()
+          setSound(video, false)
         }
       })
     },
-    { rootMargin: '80px 0px', threshold: [0, 0.2, 0.5] },
+    { threshold: [0, 0.2, 0.5] },
   )
   managedVideos.forEach(video => playbackObs.observe(video))
+  if (heroVideo) playbackObs.observe(heroVideo)
   cleanups.push(() => playbackObs.disconnect())
+
+  container.querySelectorAll<HTMLButtonElement>('[data-reel-sound]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const video = btn.closest('.new-release-card')?.querySelector('video')
+      if (!video) return
+      const turnOn = video.muted
+      managedVideos.forEach(v => setSound(v, false))
+      if (turnOn) {
+        setSound(video, true)
+        ensurePlaying(video)
+      }
+    })
+  })
+
+  const stripTrack = container.querySelector('.release-strip-track')
+  if (stripTrack?.parentElement) {
+    const stripObs = new IntersectionObserver(entries => {
+      entries.forEach(e => stripTrack.classList.toggle('is-offscreen', !e.isIntersecting))
+    })
+    stripObs.observe(stripTrack.parentElement)
+    cleanups.push(() => stripObs.disconnect())
+  }
 
   const handleVisibilityChange = () => {
     if (document.hidden) {
       managedVideos.forEach(v => { if (!v.paused) v.pause() })
+      heroVideo?.pause()
       return
     }
-    if (heroVideo) ensurePlaying(heroVideo)
+    visibleVideos.forEach(ensurePlaying)
   }
   const onPageShow = () => {
-    if (heroVideo) primeVideo(heroVideo, true)
+    visibleVideos.forEach(ensurePlaying)
   }
   window.addEventListener('pageshow', onPageShow, { passive: true })
   document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -1309,15 +1340,6 @@ export default function Landing() {
     preconnect.crossOrigin = 'anonymous'
     preconnect.setAttribute('data-landing', 'true')
     document.head.appendChild(preconnect)
-
-    const heroPreload = document.createElement('link')
-    heroPreload.rel = 'preload'
-    heroPreload.as = 'video'
-    heroPreload.type = 'video/mp4'
-    heroPreload.href =
-      window.matchMedia('(max-width: 768px)').matches ? HERO_VIDEO.mobile : HERO_VIDEO.desktop
-    heroPreload.setAttribute('data-landing', 'true')
-    document.head.appendChild(heroPreload)
 
     // Override body for landing page
     const prevBg = document.body.style.backgroundColor

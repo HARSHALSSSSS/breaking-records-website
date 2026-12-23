@@ -1,19 +1,23 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from '@/context/AuthContext'
 import { SidebarProvider } from '@/context/SidebarContext'
 import { AppLayout } from '@/components/layout/AppLayout'
 import Landing from '@/pages/Landing'
-import Dashboard from '@/pages/Dashboard'
-import Songs from '@/pages/Songs'
-import Releases from '@/pages/Releases'
-import Analytics from '@/pages/Analytics'
-import Chat from '@/pages/Chat'
-import Royalties from '@/pages/Royalties'
-import Drive from '@/pages/Drive'
-import Settings from '@/pages/Settings'
+
+// Dashboard pages load on demand so visitors to the public site don't download them
+const Dashboard = lazy(() => import('@/pages/Dashboard'))
+const Songs = lazy(() => import('@/pages/Songs'))
+const Releases = lazy(() => import('@/pages/Releases'))
+const Analytics = lazy(() => import('@/pages/Analytics'))
+const Chat = lazy(() => import('@/pages/Chat'))
+const Royalties = lazy(() => import('@/pages/Royalties'))
+const Drive = lazy(() => import('@/pages/Drive'))
+const Settings = lazy(() => import('@/pages/Settings'))
 
 function AppRoutes() {
   return (
+    <Suspense fallback={null}>
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route
@@ -34,6 +38,7 @@ function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   )
 }
 

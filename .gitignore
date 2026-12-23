@@ -8,3 +8,5 @@ dist/
 *.pem
 npm-debug.log*
 *.mp4
+# Web-encoded clips the site serves
+!platform/public/reels/*.mp4
